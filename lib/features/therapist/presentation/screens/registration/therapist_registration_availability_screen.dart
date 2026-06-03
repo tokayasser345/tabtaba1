@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/features/therapist/presentation/screens/registration/therapist_registration_documents_screen.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
 
@@ -83,135 +82,107 @@ class _TherapistRegistrationAvailabilityScreenState extends State<TherapistRegis
   Widget build(BuildContext context) {
     return RegistrationScaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const TabtabaLogoRegistration(large: true),
-                  SizedBox(height: 24.h),
-                  Text(
-                    'Start your journey as a therapist',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.successGreen,
-                      height: 1.2,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    'Create your account to help others and grow your professional impact.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppColors.textGrey,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 24.h),
-
-              // Step Indicator
-              Row(
-                children: [
-                  const Icon(Icons.calendar_month, color: AppColors.successGreen),
-                  SizedBox(width: 8.w),
-                  Text(
-                    'Session Availability',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.successGreen,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                'STEP 4 OF 5',
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.successGreen,
-                  letterSpacing: 1,
-                ),
-              ),
-              SizedBox(height: 20.h),
-              // Clinic question
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-                decoration: BoxDecoration(
-                  color: kGreenLight,
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.local_hospital_outlined, color: kGreen, size: 22.w),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Text(
-                        'Do you work at a clinic?',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.sp, color: kTextDark),
+        child: Column(
+          children: [
+            const TherapistRegistrationHeader(
+              currentStep: 4,
+              title: 'Professional Registration',
+              titleIcon: Icons.work_outline,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(20.w),
+                  margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
                       ),
-                    ),
-                    Row(
-                      children: [
-                        SegmentedButton<bool>(
-                          segments: const [
-                            ButtonSegment<bool>(
-                              value: true,
-                              label: Text('Yes'),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Clinic question
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                        decoration: BoxDecoration(
+                          color: kGreenLight,
+                          borderRadius: BorderRadius.circular(14.r),
+                          border: Border.all(color: kGreen.withValues(alpha: 0.1)),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.local_hospital_outlined, color: kGreen, size: 22.w),
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: Text(
+                                'Do you work at a clinic?',
+                                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.sp, color: kTextDark),
+                              ),
                             ),
-                            ButtonSegment<bool>(
-                              value: false,
-                              label: Text('No'),
+                            Row(
+                              children: [
+                                SegmentedButton<bool>(
+                                  segments: const [
+                                    ButtonSegment<bool>(
+                                      value: true,
+                                      label: Text('Yes'),
+                                    ),
+                                    ButtonSegment<bool>(
+                                      value: false,
+                                      label: Text('No'),
+                                    ),
+                                  ],
+                                  selected: {worksAtClinic},
+                                  onSelectionChanged: (Set<bool> newSelection) {
+                                    setState(() {
+                                      worksAtClinic = newSelection.first;
+                                    });
+                                  },
+                                  style: SegmentedButton.styleFrom(
+                                    selectedBackgroundColor: kGreen,
+                                    selectedForegroundColor: Colors.white,
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
-                          selected: {worksAtClinic},
-                          onSelectionChanged: (Set<bool> newSelection) {
-                            setState(() {
-                              worksAtClinic = newSelection.first;
-                            });
-                          },
-                          style: SegmentedButton.styleFrom(
-                            selectedBackgroundColor: kGreen,
-                            selectedForegroundColor: Colors.white,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            visualDensity: VisualDensity.compact,
-                          ),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      SizedBox(height: 24.h),
+                      Row(
+                        children: [
+                          Icon(Icons.calendar_month, color: kGreen, size: 26.w),
+                          SizedBox(width: 8.w),
+                          Text('Session Availability', style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: kTextDark)),
+                        ],
+                      ),
+                      SizedBox(height: 16.h),
+                      ...days.map((day) => _DayAvailability(
+                        day: day,
+                        enabled: dayEnabled[day]!,
+                        fromTime: _fmt(fromTime[day]!),
+                        toTime: _fmt(toTime[day]!),
+                        onToggle: (v) => setState(() => dayEnabled[day] = v),
+                        onFromTap: () => _pickTime(day, true),
+                        onToTap: () => _pickTime(day, false),
+                      )),
+                      SizedBox(height: 20.h),
+                    ],
+                  ),
                 ),
               ),
-              SizedBox(height: 24.h),
-              Row(
-                children: [
-                  Icon(Icons.calendar_month, color: kGreen, size: 26.w),
-                  SizedBox(width: 8.w),
-                  Text('Session Availability', style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: kTextDark)),
-                ],
-              ),
-              SizedBox(height: 16.h),
-              ...days.map((day) => _DayAvailability(
-                day: day,
-                enabled: dayEnabled[day]!,
-                fromTime: _fmt(fromTime[day]!),
-                toTime: _fmt(toTime[day]!),
-                onToggle: (v) => setState(() => dayEnabled[day] = v),
-                onFromTap: () => _pickTime(day, true),
-                onToTap: () => _pickTime(day, false),
-              )),
-              SizedBox(height: 40.h),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: RegistrationBottomNavBar(

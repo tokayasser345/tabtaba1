@@ -21,116 +21,92 @@ class _TherapistRegistrationProfessionalDetailsScreenState extends State<Therapi
   final List<String> authorities = ['Egyptian Medical Syndicate', 'Arab Board', 'ACGME International', 'Other'];
 
   @override
+  void dispose() {
+    _specController.dispose();
+    _yearsController.dispose();
+    _licenseNumberController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return RegistrationScaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const TabtabaLogoRegistration(large: true),
-                  SizedBox(height: 24.h),
-                  Text(
-                    'Start your journey as a therapist',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.successGreen,
-                      height: 1.2,
-                    ),
+        child: Column(
+          children: [
+            const TherapistRegistrationHeader(
+              currentStep: 3,
+              title: 'Professional Registration',
+              titleIcon: Icons.work_outline,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(20.w),
+                  margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    'Create your account to help others and grow your professional impact.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppColors.textGrey,
-                      height: 1.4,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('*Professional Category',
+                          style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
+                      SizedBox(height: 8.h),
+                      RegistrationDropdownField<String>(
+                        hint: 'Select category',
+                        value: selectedCategory,
+                        items: categories,
+                        onChanged: (v) => setState(() => selectedCategory = v),
+                      ),
+                      SizedBox(height: 20.h),
+                      Text('*Specialization',
+                          style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
+                      SizedBox(height: 8.h),
+                      RegistrationTextField(
+                        controller: _specController,
+                        hint: 'e.g. Cognitive Behavioral Therapy',
+                      ),
+                      SizedBox(height: 20.h),
+                      Text('*Years of Experience',
+                          style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
+                      SizedBox(height: 8.h),
+                      RegistrationTextField(
+                        controller: _yearsController,
+                        hint: '',
+                        keyboardType: TextInputType.number,
+                      ),
+                      SizedBox(height: 20.h),
+                      Text('Licensing Authority',
+                          style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
+                      SizedBox(height: 8.h),
+                      RegistrationDropdownField<String>(
+                        hint: 'If found',
+                        value: selectedAuthority,
+                        items: authorities,
+                        onChanged: (v) => setState(() => selectedAuthority = v),
+                      ),
+                      SizedBox(height: 20.h),
+                      Text('License Number',
+                          style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
+                      SizedBox(height: 8.h),
+                      RegistrationTextField(
+                        controller: _licenseNumberController,
+                        hint: 'If found',
+                        prefixIcon: Icons.badge_outlined,
+                      ),
+                      SizedBox(height: 20.h),
+                    ],
                   ),
-                ],
-              ),
-              SizedBox(height: 24.h),
-
-              // Step Indicator
-              Row(
-                children: [
-                  const Icon(Icons.work_outline, color: AppColors.successGreen),
-                  SizedBox(width: 8.w),
-                  Text(
-                    'Professional Registration',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.successGreen,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                'STEP 3 OF 5',
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.successGreen,
-                  letterSpacing: 1,
-                ),
-              ),
-              SizedBox(height: 20.h),
-              Text('*Professional Category',
-                  style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
-              SizedBox(height: 8.h),
-                    RegistrationDropdownField<String>(
-                      hint: 'Select category',
-                      value: selectedCategory,
-                      items: categories,
-                      onChanged: (v) => setState(() => selectedCategory = v),
-                    ),
-                    SizedBox(height: 20.h),
-                    Text('*Specialization',
-                        style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
-                    SizedBox(height: 8.h),
-                    RegistrationTextField(
-                      controller: _specController,
-                      hint: 'e.g. Cognitive Behavioral Therapy',
-                    ),
-                    SizedBox(height: 20.h),
-                    Text('*Years of Experience',
-                        style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
-                    SizedBox(height: 8.h),
-                    RegistrationTextField(
-                      controller: _yearsController,
-                      hint: '',
-                      keyboardType: TextInputType.number,
-                    ),
-                    SizedBox(height: 20.h),
-                    Text('Licensing Authority',
-                        style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
-                    SizedBox(height: 8.h),
-                    RegistrationDropdownField<String>(
-                      hint: 'If found',
-                      value: selectedAuthority,
-                      items: authorities,
-                      onChanged: (v) => setState(() => selectedAuthority = v),
-                    ),
-                    SizedBox(height: 20.h),
-                    Text('License Number',
-                        style: TextStyle(fontSize: 14.sp, color: kTextDark, fontWeight: FontWeight.w600)),
-                    SizedBox(height: 8.h),
-                    RegistrationTextField(
-                      controller: _licenseNumberController,
-                      hint: 'If found',
-                      prefixIcon: Icons.badge_outlined,
-                    ),
-                    SizedBox(height: 40.h),
-                  ],
                 ),
               ),
             ),

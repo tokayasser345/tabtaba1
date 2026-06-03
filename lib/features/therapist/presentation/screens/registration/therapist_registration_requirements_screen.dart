@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tabtaba/core/constants/app_assets.dart';
 import 'package:tabtaba/features/therapist/presentation/screens/registration/therapist_registration_personal_info_screen.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
 
@@ -10,22 +9,12 @@ class TherapistRegistrationRequirementsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RegistrationScaffold(
-      // ✅ شلنا الـ bottomNavigationBar من هنا عشان اللون الأسود يختفي
       body: SafeArea(
         child: Column(
           children: [
             SizedBox(height: 16.h),
-
-            // ✅ 1. إضافة اللوجو الجديد في الأعلى
-            Image.asset(
-              AppAssets.logo,
-              height: 163.h,
-              width: 163, // تحكم في حجم اللوجو من هنا
-            ),
-            SizedBox(height: 10.h),
-            // const TabtabaLogoRegistration(), // Removed redundant circular logo
+            const TabtabaLogoRegistration(size: 163),
             SizedBox(height: 20.h),
-
             Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -74,44 +63,28 @@ class TherapistRegistrationRequirementsScreen extends StatelessWidget {
                         'Proof of supervision',
                       ],
                     ),
-                    SizedBox(height: 20.h), // مسافة قبل الزرار
+                    SizedBox(height: 100.h),
                   ],
                 ),
               ),
             ),
-
-            // ✅ 2. زرار Continue نقلناه هنا جوه الـ body عشان يظهر فوق الـ Gradient
-            Padding(
-              padding: EdgeInsets.all(16.w),
-              child: SizedBox(
-                width: double.infinity,
-                height: 54.h,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const TherapistRegistrationPersonalInfoScreen()),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: kGreen, // لون الزرار
-                    shadowColor: Colors.transparent, // ✅ إزالة الظل الأسود حوالين الزرار
-                    elevation: 0, // ✅ إزالة الـ Elevation اللي بتعمل أسود
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.r)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Continue',
-                        style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white),
-                      ),
-                      SizedBox(width: 8.w),
-                      Icon(Icons.arrow_forward, size: 18.w, color: Colors.white),
-                    ],
-                  ),
-                ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        color: Colors.transparent,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: RegistrationGreenButton(
+              label: 'Continue',
+              icon: Icons.arrow_forward,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const TherapistRegistrationPersonalInfoScreen()),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

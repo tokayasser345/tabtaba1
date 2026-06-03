@@ -64,339 +64,306 @@ class _TherapistRegistrationPersonalInfoScreenState
   Widget build(BuildContext context) {
     return RegistrationScaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 20.h),
-                // Header
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const TabtabaLogoRegistration(large: true),
-                    SizedBox(height: 24.h),
-                    Text(
-                      'Start your journey as a therapist',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.successGreen,
-                        height: 1.2,
+        child: Column(
+          children: [
+            const TherapistRegistrationHeader(
+              currentStep: 1,
+              title: 'Personal Info',
+              titleIcon: Icons.person,
+              mainTitle: 'Start your journey as a therapist',
+              description: 'Create your account to help others and grow your professional impact.',
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(20.w),
+                  margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
                       ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      'Create your account to help others and grow your professional impact.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: AppColors.textGrey,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 24.h),
-
-                // Step Indicator
-                Row(
-                  children: [
-                    const Icon(Icons.person, color: AppColors.successGreen),
-                    SizedBox(width: 8.w),
-                    Text(
-                      'Personal Info',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.successGreen,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  'STEP 1 OF 5',
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.successGreen,
-                    letterSpacing: 1,
+                    ],
                   ),
-                ),
-                SizedBox(height: 24.h),
-
-                // Full Name
-                _buildLabel('FULL NAME *'),
-                SizedBox(height: 8.h),
-                _buildTextField(
-                  controller: _fullNameController,
-                  hintText: 'Dr. yasser abd elazize',
-                ),
-                SizedBox(height: 16.h),
-
-                // Title & Gender
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildLabel('TITLE *'),
-                          SizedBox(height: 8.h),
-                          _buildDropdown(
-                            value: _selectedTitle,
-                            hint: 'Specialist',
-                            items: _titles,
-                            onChanged: (val) => setState(() => _selectedTitle = val),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildLabel('GENDER *'),
-                          SizedBox(height: 8.h),
-                          _buildDropdown(
-                            value: _selectedGender,
-                            hint: 'Male',
-                            items: _genders,
-                            onChanged: (val) => setState(() => _selectedGender = val),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 16.h),
-
-                // User Name
-                _buildLabel('*User Name'),
-                SizedBox(height: 8.h),
-                _buildTextField(
-                  controller: _usernameController,
-                  hintText: 'Enter Username',
-                ),
-                SizedBox(height: 16.h),
-
-                // Email Address
-                _buildLabel('*Email Address'),
-                SizedBox(height: 8.h),
-                _buildTextField(
-                  controller: _emailController,
-                  hintText: 'Enter your email',
-                  prefixIcon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                SizedBox(height: 16.h),
-
-                // Mobile Number
-                _buildLabel('*Mobile Number'),
-                SizedBox(height: 8.h),
-                IntlPhoneField(
-                  controller: _mobileController,
-                  initialCountryCode: 'EG',
-                  showCountryFlag: true,
-                  style: TextStyle(fontSize: 14.sp, color: AppColors.textDark),
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: Colors.white,
-                    hintText: 'Enter Mobile Number',
-                    hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.textGrey),
-                    contentPadding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: AppColors.primary),
-                    ),
-                    counterText: '',
-                  ),
-                ),
-                SizedBox(height: 16.h),
-
-                // Date of Birth
-                _buildLabel('DATE OF BIRTH *'),
-                SizedBox(height: 8.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildSmallDropdown(
-                        value: _selectedDay,
-                        hint: 'Day',
-                        items: _days,
-                        onChanged: (val) => setState(() => _selectedDay = val),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: _buildSmallDropdown(
-                        value: _selectedMonth,
-                        hint: 'Month',
-                        items: _months,
-                        onChanged: (val) => setState(() => _selectedMonth = val),
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: _buildSmallDropdown(
-                        value: _selectedYear,
-                        hint: 'Year',
-                        items: _years,
-                        onChanged: (val) => setState(() => _selectedYear = val),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 16.h),
-
-                // Nationality & Country
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildLabel('*Nationality'),
-                          SizedBox(height: 8.h),
-                          _buildDropdown(
-                            value: _selectedNationality,
-                            hint: 'Egyptian',
-                            items: _nationalities,
-                            prefixIcon: Icons.public,
-                            onChanged: (val) => setState(() => _selectedNationality = val),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildLabel('*Country of Residence'),
-                          SizedBox(height: 8.h),
-                          _buildDropdown(
-                            value: _selectedCountry,
-                            hint: 'Egypt',
-                            items: _countries,
-                            prefixIcon: Icons.location_on,
-                            onChanged: (val) => setState(() => _selectedCountry = val),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 16.h),
-
-                // Languages Spoken
-                Row(
-                  children: [
-                    const Icon(Icons.language, size: 18),
-                    SizedBox(width: 8.w),
-                    Text(
-                      'Languages Spoken',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  'Select all that apply to your practice',
-                  style: TextStyle(fontSize: 12.sp, color: AppColors.textGrey),
-                ),
-                SizedBox(height: 12.h),
-                Wrap(
-                  spacing: 12.w,
-                  runSpacing: 12.h,
-                  children: _languages.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final lang = entry.value;
-                    final isSelected = lang['selected'] as bool;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _languages[index]['selected'] = !isSelected;
-                        });
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 20.w,
-                          vertical: 12.h,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Full Name
+                        _buildLabel('FULL NAME *'),
+                        SizedBox(height: 8.h),
+                        _buildTextField(
+                          controller: _fullNameController,
+                          hintText: 'Dr. yasser abd elazize',
                         ),
-                        decoration: BoxDecoration(
-                          gradient: isSelected
-                              ? const LinearGradient(
-                                  colors: [
-                                    Color(0xFF059669),
-                                    Color(0xFF10B981),
-                                  ],
-                                )
-                              : null,
-                          color: isSelected ? null : const Color(0xFFE2E8F0),
-                          borderRadius: BorderRadius.circular(25.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        SizedBox(height: 16.h),
+
+                        // Title & Gender
+                        Row(
                           children: [
-                            Text(
-                              lang['name'],
-                              style: TextStyle(
-                                color: isSelected ? Colors.white : AppColors.textDark,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14.sp,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildLabel('TITLE *'),
+                                  SizedBox(height: 8.h),
+                                  _buildDropdown(
+                                    value: _selectedTitle,
+                                    hint: 'Specialist',
+                                    items: _titles,
+                                    onChanged: (val) => setState(() => _selectedTitle = val),
+                                  ),
+                                ],
                               ),
                             ),
-                            if (isSelected) ...[
-                              SizedBox(width: 6.w),
-                              const Icon(Icons.check, color: Colors.white, size: 16),
-                            ],
-                            if (lang['name'] == 'Other' && !isSelected) ...[
-                              SizedBox(width: 6.w),
-                              const Icon(Icons.add, size: 16, color: AppColors.textGrey),
-                            ],
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildLabel('GENDER *'),
+                                  SizedBox(height: 8.h),
+                                  _buildDropdown(
+                                    value: _selectedGender,
+                                    hint: 'Male',
+                                    items: _genders,
+                                    onChanged: (val) => setState(() => _selectedGender = val),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                SizedBox(height: 40.h),
+                        SizedBox(height: 16.h),
 
-                // Next Step Button
-                RegistrationGreenButton(
-                  label: 'Next Step',
-                  icon: Icons.arrow_forward,
-                  onTap: () {
-                    if (_formKey.currentState!.validate()) {
-                       Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const TherapistRegistrationEducationScreen()),
-                      );
-                    }
-                  },
+                        // User Name
+                        _buildLabel('*User Name'),
+                        SizedBox(height: 8.h),
+                        _buildTextField(
+                          controller: _usernameController,
+                          hintText: 'Enter Username',
+                        ),
+                        SizedBox(height: 16.h),
+
+                        // Email Address
+                        _buildLabel('*Email Address'),
+                        SizedBox(height: 8.h),
+                        _buildTextField(
+                          controller: _emailController,
+                          hintText: 'Enter your email',
+                          prefixIcon: Icons.email_outlined,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        SizedBox(height: 16.h),
+
+                        // Mobile Number
+                        _buildLabel('*Mobile Number'),
+                        SizedBox(height: 8.h),
+                        IntlPhoneField(
+                          controller: _mobileController,
+                          initialCountryCode: 'EG',
+                          showCountryFlag: true,
+                          style: TextStyle(fontSize: 14.sp, color: AppColors.textDark),
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: Colors.white,
+                            hintText: 'Enter Mobile Number',
+                            hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.textGrey),
+                            contentPadding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                              borderSide: const BorderSide(color: AppColors.border),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                              borderSide: const BorderSide(color: AppColors.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                              borderSide: const BorderSide(color: AppColors.primary),
+                            ),
+                            counterText: '',
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+
+                        // Date of Birth
+                        _buildLabel('DATE OF BIRTH *'),
+                        SizedBox(height: 8.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildSmallDropdown(
+                                value: _selectedDay,
+                                hint: 'Day',
+                                items: _days,
+                                onChanged: (val) => setState(() => _selectedDay = val),
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: _buildSmallDropdown(
+                                value: _selectedMonth,
+                                hint: 'Month',
+                                items: _months,
+                                onChanged: (val) => setState(() => _selectedMonth = val),
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: _buildSmallDropdown(
+                                value: _selectedYear,
+                                hint: 'Year',
+                                items: _years,
+                                onChanged: (val) => setState(() => _selectedYear = val),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+
+                        // Nationality & Country
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildLabel('*Nationality'),
+                                  SizedBox(height: 8.h),
+                                  _buildDropdown(
+                                    value: _selectedNationality,
+                                    hint: 'Egyptian',
+                                    items: _nationalities,
+                                    prefixIcon: Icons.public,
+                                    onChanged: (val) => setState(() => _selectedNationality = val),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildLabel('*Country of Residence'),
+                                  SizedBox(height: 8.h),
+                                  _buildDropdown(
+                                    value: _selectedCountry,
+                                    hint: 'Egypt',
+                                    items: _countries,
+                                    prefixIcon: Icons.location_on,
+                                    onChanged: (val) => setState(() => _selectedCountry = val),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16.h),
+
+                        // Languages Spoken
+                        Row(
+                          children: [
+                            const Icon(Icons.language, size: 18),
+                            SizedBox(width: 8.w),
+                            Text(
+                              'Languages Spoken',
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          'Select all that apply to your practice',
+                          style: TextStyle(fontSize: 12.sp, color: AppColors.textGrey),
+                        ),
+                        SizedBox(height: 12.h),
+                        Wrap(
+                          spacing: 12.w,
+                          runSpacing: 12.h,
+                          children: _languages.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final lang = entry.value;
+                            final isSelected = lang['selected'] as bool;
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _languages[index]['selected'] = !isSelected;
+                                });
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 20.w,
+                                  vertical: 12.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: isSelected
+                                      ? const LinearGradient(
+                                          colors: [
+                                            Color(0xFF059669),
+                                            Color(0xFF10B981),
+                                          ],
+                                        )
+                                      : null,
+                                  color: isSelected ? null : const Color(0xFFE2E8F0),
+                                  borderRadius: BorderRadius.circular(25.r),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      lang['name'],
+                                      style: TextStyle(
+                                        color: isSelected ? Colors.white : AppColors.textDark,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14.sp,
+                                      ),
+                                    ),
+                                    if (isSelected) ...[
+                                      SizedBox(width: 6.w),
+                                      const Icon(Icons.check, color: Colors.white, size: 16),
+                                    ],
+                                    if (lang['name'] == 'Other' && !isSelected) ...[
+                                      SizedBox(width: 6.w),
+                                      const Icon(Icons.add, size: 16, color: AppColors.textGrey),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                        SizedBox(height: 24.h),
+                      ],
+                    ),
+                  ),
                 ),
-                SizedBox(height: 24.h),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
+      ),
+      bottomNavigationBar: RegistrationBottomNavBar(
+        onBack: () => Navigator.pop(context),
+        onNext: () {
+          if (_formKey.currentState!.validate()) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const TherapistRegistrationEducationScreen()),
+            );
+          }
+        },
       ),
     );
   }

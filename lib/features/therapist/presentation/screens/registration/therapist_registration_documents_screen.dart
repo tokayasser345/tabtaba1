@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tabtaba/core/theme/app_colors.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
 
 class TherapistRegistrationDocumentsScreen extends StatefulWidget {
@@ -14,108 +14,131 @@ class _TherapistRegistrationDocumentsScreenState extends State<TherapistRegistra
   String? cvFileName;
   List<String> certFileNames = [];
 
+  Future<void> _pickCV() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'doc', 'docx'],
+      );
+
+      if (result != null) {
+        PlatformFile file = result.files.first;
+
+        // Max size 5MB (5 * 1024 * 1024 bytes)
+        if (file.size > 5 * 1024 * 1024) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('File size exceeds 5MB limit.'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+          return;
+        }
+
+        setState(() {
+          cvFileName = file.name;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error picking CV: $e');
+    }
+  }
+
+  Future<void> _pickCertificates() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+      );
+
+      if (result != null) {
+        setState(() {
+          certFileNames = result.files.map((file) => file.name).toList();
+        });
+      }
+    } catch (e) {
+      debugPrint('Error picking certificates: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return RegistrationScaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const TabtabaLogoRegistration(large: true),
-                  SizedBox(height: 24.h),
-                  Text(
-                    'Start your journey as a therapist',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.successGreen,
-                      height: 1.2,
-                    ),
+        child: Column(
+          children: [
+            const TherapistRegistrationHeader(
+              currentStep: 5,
+              title: 'Verification',
+              titleIcon: Icons.verified_user_outlined,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(20.w),
+                  margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    'Create your account to help others and grow your professional impact.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppColors.textGrey,
-                      height: 1.4,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Upload CV
+                      _UploadSection(
+                        icon: Icons.description_outlined,
+                        title: 'Upload your CV',
+                        subtitle: 'Provide your latest professional resume detailing clinical history and specialized certifications.',
+                        uploadLabel: cvFileName ?? 'Click to select or drag here',
+                        uploadSub: 'PDF, DOC (Max 5MB)',
+                        hasFile: cvFileName != null,
+                        onTap: _pickCV,
+                      ),
+                      SizedBox(height: 24.h),
+                      // Upload Certificates
+                      _UploadSection(
+                        icon: Icons.workspace_premium_outlined,
+                        title: 'Upload Certified Certificates',
+                        subtitle: 'Education, Professional Practice licenses, and Experience certificates from previous institutions.',
+                        uploadLabel: certFileNames.isEmpty ? 'Click to select or drag here' : '${certFileNames.length} file(s) selected',
+                        uploadSub: 'Multiple files supported (PDF, oPG)',
+                        hasFile: certFileNames.isNotEmpty,
+                        onTap: _pickCertificates,
+                      ),
+                      SizedBox(height: 20.h),
+                    ],
                   ),
-                ],
-              ),
-              SizedBox(height: 24.h),
-
-              // Step Indicator
-              Row(
-                children: [
-                  const Icon(Icons.verified_user_outlined, color: AppColors.successGreen),
-                  SizedBox(width: 8.w),
-                  Text(
-                    'Verification',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.successGreen,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                'STEP 5 OF 5',
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.successGreen,
-                  letterSpacing: 1,
                 ),
               ),
-              SizedBox(height: 20.h),
-
-              // Upload CV
-              _UploadSection(
-                icon: Icons.description_outlined,
-                title: 'Upload your CV',
-                subtitle: 'Provide your latest professional resume detailing clinical history and specialized certifications.',
-                uploadLabel: cvFileName ?? 'Click to select or drag here',
-                uploadSub: 'PDF, DOC (Max 5MB)',
-                hasFile: cvFileName != null,
-                onTap: () => setState(() => cvFileName = 'my_cv.pdf'),
-              ),
-              SizedBox(height: 24.h),
-              // Upload Certificates
-              _UploadSection(
-                icon: Icons.workspace_premium_outlined,
-                title: 'Upload Certified Certificates',
-                subtitle: 'Education, Professional Practice licenses, and Experience certificates from previous institutions.',
-                uploadLabel: certFileNames.isEmpty ? 'Click to select or drag here' : '${certFileNames.length} file(s) selected',
-                uploadSub: 'Multiple files supported (PDF, oPG)',
-                hasFile: certFileNames.isNotEmpty,
-                onTap: () => setState(() => certFileNames = ['cert1.pdf', 'cert2.pdf']),
-              ),
-              SizedBox(height: 40.h),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(16.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              RegistrationGreenButton(
-                label: 'Registration',
-                onTap: () => _showSuccessDialog(context),
-              ),
-            ],
+      bottomNavigationBar: Container(
+        color: Colors.transparent,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RegistrationGreenButton(
+                  label: 'Registration',
+                  onTap: () => _showSuccessDialog(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),

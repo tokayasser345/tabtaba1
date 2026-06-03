@@ -6,6 +6,7 @@ class AppAssets {
 
   static const String logo = 'assets/logo/logo.png';
   static const String splash = 'assets/logo/splash.png';
+  static const String splash1 = 'assets/logo/splash1.png';
 
   static const String support = 'assets/Onboarding/1.png';
   static const String healing = 'assets/Onboarding/2.png';

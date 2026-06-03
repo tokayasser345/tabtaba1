@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:tabtaba/core/constants/app_assets.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_calendar_screen.dart';
@@ -14,6 +15,8 @@ import 'package:tabtaba/features/therapist/presentation/screens/therapist_earnin
 import 'package:tabtaba/features/therapist/presentation/screens/therapist_home_screen.dart';
 import 'package:tabtaba/features/therapist/presentation/screens/therapist_profile_screen.dart';
 import 'package:tabtaba/features/therapist/presentation/screens/therapist_schedule_screen.dart';
+
+// ─── Screens Exports (Organized & Deduplicated) ──────────────────────────────
 export 'package:tabtaba/features/auth/presentation/screens/forgot_password_screen.dart';
 export 'package:tabtaba/features/auth/presentation/screens/login_screen.dart';
 export 'package:tabtaba/features/auth/presentation/screens/password_changed_screen.dart';
@@ -38,15 +41,15 @@ export 'package:tabtaba/features/therapist/presentation/screens/therapist_home_s
 export 'package:tabtaba/features/therapist/presentation/screens/therapist_profile_screen.dart';
 export 'package:tabtaba/features/therapist/presentation/screens/therapist_schedule_screen.dart';
 
-// ─── Shared Widgets ─────────────────────────────────────────────────────────
 
-// COLORS
+// ─── Shared Constants ────────────────────────────────────────────────────────
 const kGreen = AppColors.primary;
 const kGreenLight = Color(0xFFE8F7EE);
 const kGreenDark = Color(0xFF1E7A42);
-const kBg = Color(0xFFF5F9F6);
 const kTextDark = Color(0xFF1A2E22);
 const kTextGrey = Color(0xFF8A9E92);
+
+// ─── Scaffolds ───────────────────────────────────────────────────────────────
 
 class RegistrationScaffold extends StatelessWidget {
   final Widget body;
@@ -80,37 +83,205 @@ class RegistrationScaffold extends StatelessWidget {
   }
 }
 
-class TabtabaLogoRegistration extends StatelessWidget {
-  final bool large;
-  const TabtabaLogoRegistration({super.key, this.large = false});
+class TherapistRegistrationHeader extends StatelessWidget {
+  final int currentStep;
+  final int totalSteps;
+  final String title;
+  final IconData titleIcon;
+  final String? mainTitle;
+  final String? description;
+
+  const TherapistRegistrationHeader({
+    super.key,
+    required this.currentStep,
+    this.totalSteps = 5,
+    required this.title,
+    required this.titleIcon,
+    this.mainTitle,
+    this.description,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (large) {
-      return Column(
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.only(bottom: 24.h),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF0F7FF), Colors.white],
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            AppAssets.splash,
-            width: 578.w,
-            height: 385.h,
-            fit: BoxFit.contain,
+          // Logo Section
+          Center(
+            child: Image.asset(
+              AppAssets.logo,
+              width: 135.w,
+              height: 135.h,
+              fit: BoxFit.contain,
+            ),
+          ),
+          SizedBox(height: 16.h),
+
+          if (mainTitle != null) ...[
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Text(
+                mainTitle!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.successGreen,
+                  height: 1.2,
+                ),
+              ),
+            ),
+            SizedBox(height: 8.h),
+          ],
+
+          if (description != null) ...[
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Text(
+                description!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  color: AppColors.textGrey,
+                  height: 1.4,
+                ),
+              ),
+            ),
+            SizedBox(height: 24.h),
+          ],
+
+          // Title Section
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(titleIcon, color: kGreen, size: 22.sp),
+              SizedBox(width: 8.w),
+              Text(
+                title,
+                style: TextStyle(
+                  color: kGreen,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 22.sp,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 24.h),
+          // Progress Section
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'STEP $currentStep OF $totalSteps',
+                  style: TextStyle(
+                    color: kGreen,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3.r),
+                  child: LinearProgressIndicator(
+                    value: currentStep / totalSteps,
+                    backgroundColor: const Color(0xFFE0F2F1),
+                    color: kGreen,
+                    minHeight: 6.h,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Custom Widgets ──────────────────────────────────────────────────────────
+
+class TabtabaLogoRegistration extends StatelessWidget {
+  final bool large;
+  final double? size;
+
+  const TabtabaLogoRegistration({super.key, this.large = false, this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!large) {
+      // Small Logo Version (for other screens)
+      double effectiveSize = size ?? 50.w;
+      return Image.asset(
+        AppAssets.logo,
+        width: effectiveSize,
+        height: effectiveSize,
+        fit: BoxFit.contain,
       );
     }
 
+    // Large Version (Welcome Screen) with Full Control
     return Column(
       children: [
-        SizedBox(
-          width: 135.w,
-          height: 135.w,
-          child: Padding(
-            padding: EdgeInsets.all(0.w),
-            child: Image.asset(AppAssets.logo),
+        SizedBox(height: 44.h),
+
+        // Title Text
+        Text(
+          'WELCOME TO',
+          style: GoogleFonts.frijole(
+            fontSize: 30.sp,
+            color: kGreen,
+            // fontWeight: FontWeight.bold,
           ),
         ),
-        // SizedBox(height: 4.h),
 
+        SizedBox(height: 30.h), // Space between text and image
+
+        // Hero Image Stack
+        SizedBox(
+          height: 180.h,
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none, // Allows elements to overflow slightly if needed
+            children: [
+              // 1. Background: Doctor Image
+              Positioned(
+                top: 50.h,
+                child: Image.asset(
+                  AppAssets.doctor,
+                  width: 196.w,
+                  height:126.h,
+                  // fit: BoxFit.contain,
+                ),
+              ),
+
+              // 2. Foreground: Tabtaba Logo (Splash1)
+              Positioned(
+                bottom: 20.h,// Controlled Offset
+                child: Image.asset(
+                  AppAssets.splash1,
+                  width: 578.w,
+                  height: 385.h,
+                  // fit: BoxFit.contain,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        SizedBox(height: 20.h,),
       ],
     );
   }
@@ -146,12 +317,10 @@ class RegistrationGreenButton extends StatelessWidget {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(label, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
-            if (icon != null) ...[
-              SizedBox(width: 8.w),
-              Icon(icon, size: 18.w),
-            ],
+            if (icon != null) ...[SizedBox(width: 8.w), Icon(icon, size: 18.w)],
           ],
         ),
       ),
@@ -163,17 +332,18 @@ class StepProgressBarRegistration extends StatelessWidget {
   final int currentStep;
   final int totalSteps;
 
-  const StepProgressBarRegistration({super.key, required this.currentStep, required this.totalSteps});
+  const StepProgressBarRegistration({
+    super.key,
+    required this.currentStep,
+    required this.totalSteps,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Step $currentStep of $totalSteps',
-          style: TextStyle(color: kTextGrey, fontSize: 13.sp),
-        ),
+        Text('Step $currentStep of $totalSteps', style: TextStyle(color: kTextGrey, fontSize: 13.sp)),
         SizedBox(height: 8.h),
         ClipRRect(
           borderRadius: BorderRadius.circular(4.r),
@@ -233,14 +403,8 @@ class RegistrationTextField extends StatelessWidget {
         filled: true,
         fillColor: Colors.white,
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
-          borderSide: const BorderSide(color: Color(0xFFE0EDE6)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
-          borderSide: const BorderSide(color: Color(0xFFE0EDE6)),
-        ),
+        border: _border(),
+        enabledBorder: _border(),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10.r),
           borderSide: const BorderSide(color: kGreen, width: 1.5),
@@ -248,6 +412,11 @@ class RegistrationTextField extends StatelessWidget {
       ),
     );
   }
+
+  OutlineInputBorder _border() => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10.r),
+    borderSide: const BorderSide(color: Color(0xFFE0EDE6)),
+  );
 }
 
 class RegistrationDropdownField<T> extends StatelessWidget {
@@ -281,9 +450,7 @@ class RegistrationDropdownField<T> extends StatelessWidget {
           icon: const Icon(Icons.keyboard_arrow_down, color: kTextGrey),
           style: TextStyle(color: kTextDark, fontSize: 14.sp),
           onChanged: onChanged,
-          items: items
-              .map((item) => DropdownMenuItem<T>(value: item, child: Text(item.toString())))
-              .toList(),
+          items: items.map((item) => DropdownMenuItem<T>(value: item, child: Text(item.toString()))).toList(),
         ),
       ),
     );
@@ -357,13 +524,10 @@ class AppLogo extends StatelessWidget {
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,
               isAntiAlias: true,
-              errorBuilder: (context, error, stackTrace) => Container(
+              errorBuilder: (_, __, ___) => Container(
                 width: size.w,
                 height: size.h,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppColors.blueGreenGradient,
-                ),
+                decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.blueGreenGradient),
                 child: Icon(Icons.favorite, color: Colors.white, size: (size * 0.5).w),
               ),
             ),
@@ -398,11 +562,7 @@ class GreenButton extends StatelessWidget {
         height: 54.h,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30.r),
-          gradient: outlined
-              ? null
-              : const LinearGradient(
-            colors: [AppColors.greenGradientStart, AppColors.greenGradientEnd],
-          ),
+          gradient: outlined ? null : const LinearGradient(colors: [AppColors.greenGradientStart, AppColors.greenGradientEnd]),
           border: outlined ? Border.all(color: AppColors.primary, width: 2.w) : null,
           color: outlined ? Colors.transparent : null,
         ),
@@ -458,14 +618,8 @@ class AppTextField extends StatelessWidget {
             filled: true,
             fillColor: Colors.white,
             contentPadding: EdgeInsets.symmetric(vertical: 14.h),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
+            border: _border(),
+            enabledBorder: _border(),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
               borderSide: const BorderSide(color: AppColors.primary),
@@ -475,6 +629,11 @@ class AppTextField extends StatelessWidget {
       ],
     );
   }
+
+  OutlineInputBorder _border() => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12.r),
+    borderSide: const BorderSide(color: AppColors.border),
+  );
 }
 
 Widget buildBottomNav(

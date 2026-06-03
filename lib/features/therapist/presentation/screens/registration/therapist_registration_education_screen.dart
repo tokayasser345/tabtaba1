@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tabtaba/core/theme/app_colors.dart';
+import 'package:tabtaba/features/therapist/presentation/screens/registration/therapist_registration_professional_details_screen.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
 
 class TherapistRegistrationEducationScreen extends StatefulWidget {
@@ -23,108 +23,90 @@ class _TherapistRegistrationEducationScreenState extends State<TherapistRegistra
     'Postgraduate Diploma',
   ];
 
-  final List<String> years = List.generate(40, (i) => (2024 - i).toString());
+  final List<String> years = List.generate(40, (i) => (DateTime.now().year - i).toString());
+
+  @override
+  void dispose() {
+    _uniController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return RegistrationScaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const TabtabaLogoRegistration(large: true),
-                  SizedBox(height: 24.h),
-                  Text(
-                    'Start your journey as a therapist',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.successGreen,
-                      height: 1.2,
-                    ),
+        child: Column(
+          children: [
+            const TherapistRegistrationHeader(
+              currentStep: 2,
+              title: 'Education & Qualifications',
+              titleIcon: Icons.school_outlined,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(20.w),
+                  margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    'Create your account to help others and grow your professional impact.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppColors.textGrey,
-                      height: 1.4,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Please provide details about your academic background and language proficiency to help us tailor your professional profile.',
+                        style: TextStyle(fontSize: 14.sp, color: kTextGrey, height: 1.5),
+                      ),
+                      SizedBox(height: 24.h),
+                      const RegistrationFormLabel(icon: Icons.school_outlined, label: 'Highest Degree'),
+                      SizedBox(height: 8.h),
+                      RegistrationDropdownField<String>(
+                        hint: 'Select your degree',
+                        value: selectedDegree,
+                        items: degrees,
+                        onChanged: (v) => setState(() => selectedDegree = v),
+                      ),
+                      SizedBox(height: 20.h),
+                      const RegistrationFormLabel(icon: Icons.calendar_today_outlined, label: 'Graduation Year'),
+                      SizedBox(height: 8.h),
+                      RegistrationDropdownField<String>(
+                        hint: 'Select year',
+                        value: selectedYear,
+                        items: years,
+                        onChanged: (v) => setState(() => selectedYear = v),
+                      ),
+                      SizedBox(height: 20.h),
+                      const RegistrationFormLabel(icon: Icons.school_outlined, label: 'University Name'),
+                      SizedBox(height: 8.h),
+                      RegistrationTextField(
+                        controller: _uniController,
+                        hint: 'Enter the name of your institution',
+                      ),
+                      SizedBox(height: 20.h),
+                    ],
                   ),
-                ],
-              ),
-              SizedBox(height: 24.h),
-
-              // Step Indicator
-              Row(
-                children: [
-                  const Icon(Icons.school_outlined, color: AppColors.successGreen),
-                  SizedBox(width: 8.w),
-                  Text(
-                    'Education & Qualifications',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.successGreen,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                'STEP 2 OF 5',
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.successGreen,
-                  letterSpacing: 1,
-                ),
-              ),
-              SizedBox(height: 20.h),
-              Text(
-                'Please provide details about your academic background and language proficiency to help us tailor your professional profile.',
-                style: TextStyle(fontSize: 14.sp, color: AppColors.textGrey, height: 1.5),
-              ),
-              SizedBox(height: 24.h),
-                    const RegistrationFormLabel(icon: Icons.school_outlined, label: 'Highest Degree'),
-                    SizedBox(height: 8.h),
-                    RegistrationDropdownField<String>(
-                      hint: 'Select your degree',
-                      value: selectedDegree,
-                      items: degrees,
-                      onChanged: (v) => setState(() => selectedDegree = v),
-                    ),
-                    SizedBox(height: 20.h),
-                    const RegistrationFormLabel(icon: Icons.calendar_today_outlined, label: 'Graduation Year'),
-                    SizedBox(height: 8.h),
-                    RegistrationDropdownField<String>(
-                      hint: 'Select year',
-                      value: selectedYear,
-                      items: years,
-                      onChanged: (v) => setState(() => selectedYear = v),
-                    ),
-                    SizedBox(height: 20.h),
-                    const RegistrationFormLabel(icon: Icons.school_outlined, label: 'University Name'),
-                    SizedBox(height: 8.h),
-                    RegistrationTextField(
-                      controller: _uniController,
-                      hint: 'Enter the name of your institution',
-                    ),
-                    SizedBox(height: 40.h),
-                  ],
                 ),
               ),
             ),
-
-        );
-
+          ],
+        ),
+      ),
+      bottomNavigationBar: RegistrationBottomNavBar(
+        onBack: () => Navigator.pop(context),
+        onNext: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const TherapistRegistrationProfessionalDetailsScreen()),
+        ),
+      ),
+    );
   }
 }
