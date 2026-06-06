@@ -167,8 +167,15 @@ class _TherapistRegistrationDocumentsScreenState extends State<TherapistRegistra
               style: TextStyle(color: kTextGrey, fontSize: 14.sp),
             ),
             SizedBox(height: 20.h),
-            RegistrationGreenButton(label: 'Done', onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)),
-          ],
+            RegistrationGreenButton(
+              label: 'Done',
+              onTap: () {
+                Navigator.of(context).pushNamedAndRemoveUntil(
+                  '/therapist-tabs',
+                      (Route<dynamic> route) => false,
+                );
+              },
+            ),          ],
         ),
       ),
     );

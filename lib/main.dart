@@ -3,13 +3,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/core/routes/app_routes.dart';
+import 'package:tabtaba/features/auth/presentation/screens/auth_gate_screen.dart';
 import 'package:tabtaba/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:tabtaba/features/auth/presentation/screens/login_screen.dart';
 import 'package:tabtaba/features/auth/presentation/screens/otp_verification_screen.dart';
 import 'package:tabtaba/features/auth/presentation/screens/password_changed_screen.dart';
 import 'package:tabtaba/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:tabtaba/features/auth/presentation/screens/role_selection_screen.dart';
-import 'package:tabtaba/features/auth/presentation/screens/create_account_screen.dart';
+import 'package:tabtaba/features/auth/presentation/screens/register_screen.dart';
 import 'package:tabtaba/features/shared/presentation/navigation/main_tab_shells.dart';
 import 'package:tabtaba/features/shared/presentation/screens/onboarding_screen.dart';
 import 'package:tabtaba/features/shared/presentation/screens/welcome_screen.dart';
@@ -42,9 +43,14 @@ class TabtabaApp extends StatelessWidget {
               primary: AppColors.primary,
             ),
           ),
-          initialRoute: AppRoutes.welcome,
+          initialRoute: AppRoutes.authGate,
           onGenerateRoute: (settings) {
             switch (settings.name) {
+              case AppRoutes.authGate:
+                return MaterialPageRoute<void>(
+                  builder: (_) => const AuthGateScreen(),
+                  settings: settings,
+                );
               case AppRoutes.welcome:
                 return MaterialPageRoute<void>(
                   builder: (_) => const WelcomeScreen(),
@@ -67,7 +73,7 @@ class TabtabaApp extends StatelessWidget {
                 );
               case AppRoutes.createAccount:
                 return MaterialPageRoute<void>(
-                  builder: (_) => const CreateAccountScreen(),
+                  builder: (_) => const RegisterScreen(),
                   settings: settings,
                 );
 

@@ -29,10 +29,11 @@ class _PatientTabsShellState extends State<PatientTabsShell> {
         children: [
           PatientHomeScreen(
             hideBottomNav: true,
-            onOpenRelaxTab: () => setState(() => _index = 3),
+            onOpenRelaxTab: () => setState(() => _index = 4),
           ),
           const PatientCalendarScreen(hideBottomNav: true),
-          const PatientSessionsScreen(hideBottomNav: true),
+          const TherapistsListScreen(hideBottomNav: true),
+          const ChatScreen(hideBottomNav: true),
           const RelaxScreen(hideBottomNav: true),
           const StatsScreen(hideBottomNav: true),
           const PatientProfileScreen(hideBottomNav: true),

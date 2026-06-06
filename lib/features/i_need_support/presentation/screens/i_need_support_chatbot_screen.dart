@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:noise_meter/noise_meter.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
+import 'package:tabtaba/features/shared/data/services/chat_service.dart';
 import '../widgets/chatbot_widgets.dart';
 
 class ChatbotScreen extends StatefulWidget {
@@ -18,6 +19,8 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   final List<Map<String, dynamic>> _messages = [];
+  final ChatService _chatService = ChatService();
+  bool _isTyping = false;
 
   bool _isRecording = false;
   int _recordingDuration = 0;
@@ -56,29 +59,40 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     });
   }
 
-  void _sendMessage(String text) {
+  void _sendMessage(String text) async {
     if (text.trim().isEmpty) return;
     setState(() {
       _messages.add({'isUser': true, 'text': text, 'time': DateTime.now()});
+      _isTyping = true;
     });
     _messageController.clear();
-    _simulateBotResponse(text);
-  }
+    _scrollToBottom();
 
-  void _simulateBotResponse(String userMessage) {
-    Future.delayed(const Duration(seconds: 1), () {
-      if (!mounted) return;
+    final result = await _chatService.askAiAssistant(userMessage: text.trim());
+
+    if (mounted) {
       setState(() {
-        _messages.add({
-          'isUser': false,
-          'text':
-              "I understand. Work can be overwhelming. Would you like to try a quick breathing exercise, or just talk about what's bothering you?",
-          'time': DateTime.now(),
-          'hasCard': true,
-        });
+        _isTyping = false;
+        if (result['success'] == true) {
+          final data = result['data'];
+          final reply = data is Map
+              ? (data['reply'] ?? data['Reply'] ?? data['message'] ?? data['Message'])
+              : null;
+          _messages.add({
+            'isUser': false,
+            'text': reply?.toString() ?? "I'm not sure how to respond to that.",
+            'time': DateTime.now(),
+          });
+        } else {
+          _messages.add({
+            'isUser': false,
+            'text': "Sorry, I'm having trouble connecting right now.",
+            'time': DateTime.now(),
+          });
+        }
       });
       _scrollToBottom();
-    });
+    }
   }
 
   void _scrollToBottom() {
@@ -188,11 +202,16 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                           horizontal: 20,
                           vertical: 16,
                         ),
-                        itemCount: _messages.length,
-                        itemBuilder: (context, index) => ChatbotMessageBubble(
-                          message: _messages[index],
-                          onSendMessage: _sendMessage,
-                        ),
+                        itemCount: _messages.length + (_isTyping ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index == _messages.length) {
+                            return const ChatbotTypingIndicator();
+                          }
+                          return ChatbotMessageBubble(
+                            message: _messages[index],
+                            onSendMessage: _sendMessage,
+                          );
+                        },
                       ),
                     ),
                   if (_messages.isNotEmpty)

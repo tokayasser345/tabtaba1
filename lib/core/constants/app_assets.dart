@@ -28,4 +28,10 @@ class AppAssets {
   static const String doctor = 'assets/image/doctor.png';
   static const String googleIcon = 'assets/icons/google.svg';
 
+  static const String ocd = 'assets/image/OCD.png';
+  static const String autism = 'assets/image/Autism.png';
+  static const String adhd1 = 'assets/image/ADHD.png';
+  static const String alzheimer = 'assets/image/Alzheimer.png';
+
+
 }

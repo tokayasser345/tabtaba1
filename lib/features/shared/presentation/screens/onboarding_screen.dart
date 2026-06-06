@@ -113,14 +113,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                           ),
                           SizedBox(height: 40.h),
-                          Container(
+                          SizedBox(
                             height: 250.h,
                             width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20.r),
-                              border: Border.all(color: AppColors.border),
-                            ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(20.r),
                               child: Image.asset(

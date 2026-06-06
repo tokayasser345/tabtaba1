@@ -10,6 +10,7 @@ import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_supp
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_relax_screen.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_sessions_screen.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_stats_screen.dart';
+import 'package:tabtaba/features/shared/presentation/screens/chat_screen.dart';
 import 'package:tabtaba/features/shared/presentation/screens/messages_screen.dart';
 import 'package:tabtaba/features/therapist/presentation/screens/therapist_earnings_screen.dart';
 import 'package:tabtaba/features/therapist/presentation/screens/therapist_home_screen.dart';
@@ -36,6 +37,7 @@ export 'package:tabtaba/features/shared/presentation/screens/messages_screen.dar
 export 'package:tabtaba/features/shared/presentation/screens/notifications_screen.dart';
 export 'package:tabtaba/features/shared/presentation/screens/onboarding_screen.dart';
 export 'package:tabtaba/features/shared/presentation/screens/welcome_screen.dart';
+export 'package:tabtaba/features/shared/presentation/screens/chat_screen.dart';
 export 'package:tabtaba/features/therapist/presentation/screens/therapist_earnings_screen.dart';
 export 'package:tabtaba/features/therapist/presentation/screens/therapist_home_screen.dart';
 export 'package:tabtaba/features/therapist/presentation/screens/therapist_profile_screen.dart';
@@ -524,7 +526,7 @@ class AppLogo extends StatelessWidget {
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,
               isAntiAlias: true,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (context, error, stackTrace) => Container(
                 width: size.w,
                 height: size.h,
                 decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.blueGreenGradient),
@@ -544,6 +546,7 @@ class GreenButton extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
   final bool outlined;
+  final bool isLoading;
 
   const GreenButton({
     super.key,
@@ -551,12 +554,13 @@ class GreenButton extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.outlined = false,
+    this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: isLoading ? null : onTap,
       child: Container(
         width: double.infinity,
         height: 54.h,
@@ -569,18 +573,26 @@ class GreenButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null) ...[
-              Icon(icon, color: outlined ? AppColors.primary : Colors.white, size: 20.w),
-              SizedBox(width: 8.w),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                color: outlined ? AppColors.primary : Colors.white,
-                fontWeight: FontWeight.w600,
-                fontSize: 16.sp,
+            if (isLoading)
+              SizedBox(
+                width: 20.w,
+                height: 20.w,
+                child: const CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+              )
+            else ...[
+              if (icon != null) ...[
+                Icon(icon, color: outlined ? AppColors.primary : Colors.white, size: 20.w),
+                SizedBox(width: 8.w),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  color: outlined ? AppColors.primary : Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16.sp,
+                ),
               ),
-            ),
+            ]
           ],
         ),
       ),
@@ -653,6 +665,7 @@ Widget buildBottomNav(
     (outline: Icons.home_outlined, filled: Icons.home_rounded, label: 'Home'),
     (outline: Icons.calendar_month_outlined, filled: Icons.calendar_month_outlined, label: 'Calendar'),
     (outline: Icons.video_library_outlined, filled: Icons.video_library_rounded, label: 'Sessions'),
+    (outline: Icons.chat_bubble_outline, filled: Icons.chat_bubble_rounded, label: 'Chat'),
     (outline: Icons.spa_outlined, filled: Icons.spa_rounded, label: 'Relax'),
     (outline: Icons.bar_chart_outlined, filled: Icons.bar_chart_rounded, label: 'Stats'),
     (outline: Icons.person_outline, filled: Icons.person, label: 'Profile'),
@@ -678,7 +691,8 @@ Widget buildBottomNav(
       final screens = <Widget>[
         const PatientHomeScreen(),
         const PatientCalendarScreen(),
-        const PatientSessionsScreen(),
+        const TherapistsListScreen(),
+        const ChatScreen(),
         const RelaxScreen(),
         const StatsScreen(),
         const PatientProfileScreen(),

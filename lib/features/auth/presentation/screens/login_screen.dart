@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:tabtaba/core/routes/auth_router.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
+import 'package:tabtaba/features/auth/data/models/login_response.dart';
+import 'package:tabtaba/features/auth/data/services/auth_service.dart';
 
-import 'create_account_screen.dart';
+import 'register_screen.dart';
 
 // SCREEN 2: Login
 // ═══════════════════════════════════════════════════════════════════════════
@@ -27,12 +30,40 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _onContinue() {
-    // Navigate to role selection or home depending on logic.
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const RoleSelectionScreen()),
+  final _authService = AuthService();
+  bool _isLoading = false;
+
+  void _onContinue() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter email and password')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    final result = await _authService.login(
+      email: email,
+      password: password,
+      agreeToTerms: true, // As per Postman payload
     );
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (result['success'] == true) {
+      final loginResponse = result['loginResponse'] as LoginResponse?;
+      final role = result['role'] as String? ?? loginResponse?.role;
+      AuthRouter.navigateForRole(context, role);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message'] ?? 'Login failed')),
+      );
+    }
   }
 
   @override
@@ -42,22 +73,6 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SingleChildScrollView(
         child: Stack(
           children: [
-            // Top Right Gradient Blob
-            Positioned(
-              top: -50.h,
-              right: -50.w,
-              child: Container(
-                width: 300.w,
-                height: 300.h,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [Color(0x334CAF50), Colors.transparent],
-                    stops: [0.2, 1.0],
-                  ),
-                ),
-              ),
-            ),
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(
@@ -68,10 +83,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(height: 20.h),
-                    // Logo
-                    Center(child: AppLogo(size: 60.w)),
-                    SizedBox(height: 40.h),
-
                     // Title
                     Text(
                       'Sign in to your\naccount',
@@ -86,9 +97,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Subtitle
                     Text(
-                      'Log in to access your professional dashboard and continue supporting your patients\' mental well-being',
+                      'Log in to access your account to continue your journey towards mental health',
                       style: TextStyle(
-                        fontSize: 14.sp,
+                        fontSize: 12.sp,
                         color: AppColors.textSecondary,
                         height: 1.4,
                       ),
@@ -283,7 +294,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   onTap: () {
                                     Navigator.pushReplacement(
                                       context,
-                                      MaterialPageRoute<void>(builder: (_) => const CreateAccountScreen()),
+                                      MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
                                     );
                                   },
                                   child: Text(
@@ -327,7 +338,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     SizedBox(height: 16.h),
 
                     // Continue Button
-                    GreenButton(label: 'Continue', onTap: _onContinue),
+                    GreenButton(
+                      label: 'Continue',
+                      onTap: _onContinue,
+                      isLoading: _isLoading,
+                    ),
                     SizedBox(height: 30.h),
                   ],
                 ),

@@ -16,6 +16,12 @@ class _JournalScreenState extends State<JournalScreen> {
   final TextEditingController _journalController = TextEditingController();
 
   @override
+  void dispose() {
+    _journalController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -86,80 +92,135 @@ class _JournalScreenState extends State<JournalScreen> {
                           ),
                           const SizedBox(height: 24),
                           Container(
-                            padding: const EdgeInsets.all(24),
                             decoration: BoxDecoration(
                               color: AppColors.white,
                               borderRadius: BorderRadius.circular(24),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.textDark.withValues(alpha: 0.05),
+                                  color: AppColors.textDark.withValues(
+                                    alpha: 0.05,
+                                  ),
                                   blurRadius: 20,
                                   offset: const Offset(0, 10),
                                 ),
                               ],
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Stack(
                               children: [
-                                Row(
-                                  children: [
-                                    Icon(Icons.edit_note, color: AppColors.textGrey, size: 24),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'Your Daily Question',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.textDark,
+                                // ── 2. الشكل الأخضر دلوقتي هيوصل للحافة ──
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.only(
+                                      topRight: Radius.circular(24),
+                                      bottomLeft: Radius.circular(140),
+                                    ),
+                                    child: Container(
+                                      width: 128,
+                                      height: 128,
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topRight,
+                                          end: Alignment.bottomLeft,
+                                          colors: [
+                                            Color(0xFF30C45D),
+                                            Color(0x8830C45D),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ],
-                                ),
-                                const SizedBox(height: 20),
-                                Text(
-                                  'What are the three things I am grateful for today?',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.blue,
-                                    height: 1.4,
                                   ),
                                 ),
-                                const SizedBox(height: 20),
-                                Container(
-                                  height: 150,
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.greyBg,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: TextField(
-                                    controller: _journalController,
-                                    maxLines: null,
-                                    expands: true,
-                                    textAlignVertical: TextAlignVertical.top,
-                                    decoration: InputDecoration(
-                                      hintText: 'Write your thoughts and feelings here...',
-                                      hintStyle: TextStyle(color: AppColors.textGrey),
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.zero,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: ElevatedButton(
-                                    onPressed: _showSaveDialog,
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.primary,
-                                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    ),
-                                    child: const Text(
-                                      'Save Entry',
-                                      style: TextStyle(color: AppColors.white, fontSize: 16, fontWeight: FontWeight.w600),
-                                    ),
+
+                                Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.edit_note,
+                                            color: AppColors.textGrey,
+                                            size: 24,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'Your Daily Question',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                              color: AppColors.textDark,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 20),
+                                      Text(
+                                        'What are the three things I am grateful for today?',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xff0040A1),
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      Container(
+                                        height: 150,
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.greyBg,
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                        child: TextField(
+                                          controller: _journalController,
+                                          maxLines: null,
+                                          expands: true,
+                                          textAlignVertical:
+                                              TextAlignVertical.top,
+                                          decoration: InputDecoration(
+                                            hintText:
+                                                'Write your thoughts and feelings here...',
+                                            hintStyle: TextStyle(
+                                              color: AppColors.textGrey,
+                                            ),
+                                            border: InputBorder.none,
+                                            contentPadding: EdgeInsets.zero,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: ElevatedButton(
+                                          onPressed: _showSaveDialog,
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppColors.primary,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 32,
+                                              vertical: 16,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'Save Entry',
+                                            style: TextStyle(
+                                              color: AppColors.white,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -175,12 +236,20 @@ class _JournalScreenState extends State<JournalScreen> {
             Positioned(
               right: 16,
               bottom: 16,
-              child: buildAIChatButton(context),
+              child: buildAIChatButton(
+                context,
+              ),
             ),
           ],
         ),
       ),
-      bottomNavigationBar: widget.hideBottomNav ? null : buildBottomNav(context, 3, isTherapist: false),
+      bottomNavigationBar: widget.hideBottomNav
+          ? null
+          : buildBottomNav(
+              context,
+              3,
+              isTherapist: false,
+            ),
     );
   }
 
@@ -211,6 +280,15 @@ class _JournalScreenState extends State<JournalScreen> {
   }
 
   void _showSaveDialog() {
+    String journalText = _journalController.text;
+
+    if (journalText.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please write something before saving')),
+      );
+      return;
+    }
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -221,24 +299,54 @@ class _JournalScreenState extends State<JournalScreen> {
             Container(
               width: 60,
               height: 60,
-              decoration: const BoxDecoration(color: AppColors.successLight, shape: BoxShape.circle),
-              child: const Icon(Icons.check, color: AppColors.success, size: 30),
+              decoration: const BoxDecoration(
+                color: AppColors.successLight,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.check,
+                color: AppColors.success,
+                size: 30,
+              ),
             ),
             const SizedBox(height: 16),
-            const Text('Entry Saved!', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+            const Text(
+              'Entry Saved!',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textDark,
+              ),
+            ),
             const SizedBox(height: 8),
-            const Text('Your journal entry has been saved successfully.', style: TextStyle(fontSize: 14, color: AppColors.textGrey), textAlign: TextAlign.center),
+            const Text(
+              'Your journal entry has been saved successfully.',
+              style: TextStyle(fontSize: 14, color: AppColors.textGrey),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  _journalController.clear();
+                  Navigator.pop(context);
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: const Text('Done', style: TextStyle(color: AppColors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Done',
+                  style: TextStyle(
+                    color: AppColors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ],

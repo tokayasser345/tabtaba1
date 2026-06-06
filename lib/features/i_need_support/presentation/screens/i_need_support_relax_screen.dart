@@ -83,7 +83,7 @@ class RelaxScreen extends StatelessWidget {
       ),
       bottomNavigationBar: hideBottomNav
           ? null
-          : buildBottomNav(context, 3, isTherapist: false),
+          : buildBottomNav(context, 4, isTherapist: false),
     );
   }
 

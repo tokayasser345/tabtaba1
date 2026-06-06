@@ -3,64 +3,122 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tabtaba/core/constants/app_assets.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/core/widgets/responsive_screen_wrapper.dart';
-import 'package:tabtaba/features/auth/presentation/screens/role_selection_screen.dart';
-import 'package:tabtaba/features/shared/presentation/widgets/app_bottom_nav_bar.dart';
+import 'package:tabtaba/core/widgets/shared_widgets.dart';
+import 'package:tabtaba/features/i_need_support/data/services/patient_service.dart';
 import 'i_need_support_subscription_plans_screen.dart';
 import 'i_need_support_profile_details_screen.dart';
-import 'i_need_support_favorite_screen.dart';
 import 'i_need_support_privacy_policy_screen.dart';
 import 'i_need_support_settings_screen.dart';
 import 'i_need_support_help_support_screen.dart';
 
-class PatientProfileScreen extends StatelessWidget {
+class PatientProfileScreen extends StatefulWidget {
   const PatientProfileScreen({super.key, this.hideBottomNav = false});
 
   final bool hideBottomNav;
 
   @override
+  State<PatientProfileScreen> createState() => _PatientProfileScreenState();
+}
+
+class _PatientProfileScreenState extends State<PatientProfileScreen> {
+  final PatientService _patientService = PatientService();
+  bool _isLoading = true;
+  Map<String, dynamic>? _profileData;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchProfile();
+  }
+
+  Future<void> _fetchProfile() async {
+    setState(() => _isLoading = true);
+    final result = await _patientService.getProfileDetails();
+    if (mounted) {
+      setState(() {
+        if (result['success']) {
+          _profileData = result['data'];
+        }
+        _isLoading = false;
+      });
+    }
+  }
+
+  Widget _buildProfileImage() {
+    final imageUrl = _profileData?['imageUrl'] ?? AppAssets.userProfile;
+    return imageUrl.startsWith('http')
+        ? Image.network(
+            imageUrl,
+            width: 104.w,
+            height: 104.w,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => _fallbackAvatar(),
+          )
+        : Image.asset(
+            imageUrl,
+            width: 104.w,
+            height: 104.w,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => _fallbackAvatar(),
+          );
+  }
+
+  Widget _fallbackAvatar() => CircleAvatar(
+        radius: 52.r,
+        backgroundColor: AppColors.menuIconBg,
+        child: Icon(
+          Icons.person,
+          size: 60.w,
+          color: AppColors.primary,
+        ),
+      );
+
+  @override
   Widget build(BuildContext context) {
     return ResponsiveScreenWrapper(
       showAIButton: true,
-      bottomNavigationBar: AppBottomNavBar(
-        currentIndex: 4,
-        hide: hideBottomNav,
+      bottomNavigationBar: buildBottomNav(
+        context,
+        6,
+        isTherapist: false,
       ),
-      // ✅ الخلفية هنا
       body: Container(
         decoration: const BoxDecoration(
           gradient: AppColors.verticalBackgroundGradient,
         ),
-        child: SingleChildScrollView(
-          // ✅ الحل السحري: ConstrainedBox بيخلي الخلفية تاخد طول الشاشة كاملة
+        child: _isLoading 
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: MediaQuery.of(context).size.height,
             ),
             child: Column(
               children: [
-                _TopBar(),
+                const _TopBar(),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 28.h),
                   child: ClipOval(
-                    child: Image.asset(
-                      AppAssets.userProfile,
-                      width: 104.w,
-                      height: 104.w,
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high,
-                      isAntiAlias: true,
-                      errorBuilder: (context, error, stackTrace) => CircleAvatar(
-                        radius: 52.r,
-                        backgroundColor: AppColors.menuIconBg,
-                        child: Icon(
-                          Icons.person,
-                          size: 60.w,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
+                    child: _buildProfileImage(),
                   ),
                 ),
+                Text(
+                  _profileData?['fullName'] ?? 'User Name',
+                  style: TextStyle(
+                    fontSize: 24.sp,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  _profileData?['email'] ?? 'user@example.com',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    color: AppColors.textGrey,
+                  ),
+                ),
+                SizedBox(height: 24.h),
                 Column(
                   children: [
                     SizedBox(height: 16.h),
@@ -74,16 +132,6 @@ class PatientProfileScreen extends StatelessWidget {
                         MaterialPageRoute(
                           builder: (_) => const ProfileDetailsScreen(),
                         ),
-                      ),
-                    ),
-                    _MenuItem(
-                      icon: Icons.favorite_border_rounded,
-                      iconBgColor: AppColors.menuIconBg,
-                      iconColor: AppColors.primary,
-                      label: 'Favorite',
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const FavoriteScreen()),
                       ),
                     ),
                     _MenuItem(
@@ -153,6 +201,7 @@ class PatientProfileScreen extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
+  const _TopBar();
   @override
   Widget build(BuildContext context) {
     return Container(
