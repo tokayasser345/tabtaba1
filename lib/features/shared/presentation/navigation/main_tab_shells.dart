@@ -24,6 +24,7 @@ class _PatientTabsShellState extends State<PatientTabsShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: IndexedStack(
         index: _index,
         children: [
@@ -71,6 +72,7 @@ class _TherapistTabsShellState extends State<TherapistTabsShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: IndexedStack(
         index: _index,
         children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:tabtaba/core/routes/auth_router.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
@@ -56,6 +57,10 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = false);
 
     if (result['success'] == true) {
+      const storage = FlutterSecureStorage();
+      final token = await storage.read(key: 'access_token');
+      debugPrint(' [LOGIN DEBUG] ACCESS TOKEN: $token');
+
       final loginResponse = result['loginResponse'] as LoginResponse?;
       final role = result['role'] as String? ?? loginResponse?.role;
       AuthRouter.navigateForRole(context, role);

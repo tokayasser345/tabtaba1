@@ -272,6 +272,7 @@ class ApiConstants {
     therapistVerification,
     therapistPersonalInfo,
     therapistEducation,
+    chatBotAi,
   ];
 
   /// Returns true when the request path matches a documented public route.

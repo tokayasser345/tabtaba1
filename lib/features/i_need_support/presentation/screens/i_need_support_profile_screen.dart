@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tabtaba/core/constants/app_assets.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/core/widgets/responsive_screen_wrapper.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
 import 'package:tabtaba/features/i_need_support/data/services/patient_service.dart';
+import 'package:tabtaba/features/patient/data/models/patient_profile_response.dart';
 import 'i_need_support_subscription_plans_screen.dart';
 import 'i_need_support_profile_details_screen.dart';
 import 'i_need_support_privacy_policy_screen.dart';
@@ -23,7 +23,7 @@ class PatientProfileScreen extends StatefulWidget {
 class _PatientProfileScreenState extends State<PatientProfileScreen> {
   final PatientService _patientService = PatientService();
   bool _isLoading = true;
-  Map<String, dynamic>? _profileData;
+  PatientProfileResponse? _profile;
 
   @override
   void initState() {
@@ -36,8 +36,8 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
     final result = await _patientService.getProfileDetails();
     if (mounted) {
       setState(() {
-        if (result['success']) {
-          _profileData = result['data'];
+        if (result['success'] == true && result['data'] is PatientProfileResponse) {
+          _profile = result['data'] as PatientProfileResponse;
         }
         _isLoading = false;
       });
@@ -45,22 +45,17 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
   }
 
   Widget _buildProfileImage() {
-    final imageUrl = _profileData?['imageUrl'] ?? AppAssets.userProfile;
-    return imageUrl.startsWith('http')
-        ? Image.network(
-            imageUrl,
-            width: 104.w,
-            height: 104.w,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _fallbackAvatar(),
-          )
-        : Image.asset(
-            imageUrl,
-            width: 104.w,
-            height: 104.w,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => _fallbackAvatar(),
-          );
+    final url = _profile?.profileImageUrl;
+    if (url != null && url.startsWith('http')) {
+      return Image.network(
+        url,
+        width: 104.w,
+        height: 104.w,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _fallbackAvatar(),
+      );
+    }
+    return _fallbackAvatar();
   }
 
   Widget _fallbackAvatar() => CircleAvatar(
@@ -76,12 +71,13 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return ResponsiveScreenWrapper(
-      showAIButton: true,
-      bottomNavigationBar: buildBottomNav(
-        context,
-        6,
-        isTherapist: false,
-      ),
+      bottomNavigationBar: widget.hideBottomNav
+          ? null
+          : buildBottomNav(
+              context,
+              6,
+              isTherapist: false,
+            ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: AppColors.verticalBackgroundGradient,
@@ -103,7 +99,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                   ),
                 ),
                 Text(
-                  _profileData?['fullName'] ?? 'User Name',
+                  _profile?.fullName.isNotEmpty == true
+                      ? _profile!.fullName
+                      : 'User Name',
                   style: TextStyle(
                     fontSize: 24.sp,
                     fontWeight: FontWeight.bold,
@@ -112,7 +110,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  _profileData?['email'] ?? 'user@example.com',
+                  _profile?.email.isNotEmpty == true
+                      ? _profile!.email
+                      : 'user@example.com',
                   style: TextStyle(
                     fontSize: 14.sp,
                     color: AppColors.textGrey,

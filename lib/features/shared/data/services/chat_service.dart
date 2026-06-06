@@ -63,6 +63,10 @@ class ChatService {
           ],
           'temperature': 0.7,
         },
+        options: Options(
+          sendTimeout: const Duration(seconds: 45),
+          receiveTimeout: const Duration(seconds: 45),
+        ),
       );
       return apiSuccess(data: response.data);
     } on DioException catch (e) {

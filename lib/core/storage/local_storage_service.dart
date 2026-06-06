@@ -8,6 +8,8 @@ class LocalStorageService {
   static const String _accessTokenKey = 'ACCESS_TOKEN';
   static const String _refreshTokenKey = 'REFRESH_TOKEN';
   static const String _userRoleKey = 'USER_ROLE';
+  static const String _profileDataKey = 'PROFILE_DATA';
+  static const String _dashboardDataKey = 'DASHBOARD_DATA';
 
   final FlutterSecureStorage _secureStorage;
 
@@ -32,6 +34,14 @@ class LocalStorageService {
       _secureStorage.write(key: _userRoleKey, value: role);
 
   Future<String?> getUserRole() => _secureStorage.read(key: _userRoleKey);
+
+  Future<void> saveProfileData(String jsonString) =>
+      _secureStorage.write(key: _profileDataKey, value: jsonString);
+  Future<String?> getProfileData() => _secureStorage.read(key: _profileDataKey);
+
+  Future<void> saveDashboardData(String jsonString) =>
+      _secureStorage.write(key: _dashboardDataKey, value: jsonString);
+  Future<String?> getDashboardData() => _secureStorage.read(key: _dashboardDataKey);
 
   Future<bool> hasValidSession() async {
     final accessToken = await getAccessToken();

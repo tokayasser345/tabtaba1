@@ -1,15 +1,14 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
-import '../widgets/profile_details/profile_date_field.dart';
+import 'package:tabtaba/features/i_need_support/data/services/patient_service.dart';
 import '../widgets/profile_details/profile_details_actions.dart';
 import '../widgets/profile_details/profile_details_header.dart';
 import '../widgets/profile_details/profile_photo_picker.dart';
 import '../widgets/profile_details/profile_text_field.dart';
 
+/// Profile Details screen — Refactored to support PDF Page 4 image upload flow.
 class ProfileDetailsScreen extends StatefulWidget {
   const ProfileDetailsScreen({super.key});
 
@@ -23,141 +22,140 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
-  final _dobController = TextEditingController();
-
+  
+  final PatientService _patientService = PatientService();
   final ImagePicker _picker = ImagePicker();
-  File? _pickedImageFile;
+  
+  bool _isLoading = true;
+  String? _profileImageUrl;
 
   @override
-  void dispose() {
-    _fullNameController.dispose();
-    _phoneController.dispose();
-    _emailController.dispose();
-    _dobController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _fetchProfile();
+  }
+
+  Future<void> _fetchProfile() async {
+    try {
+      final result = await _patientService.getProfileDetails();
+      if (!mounted) return;
+      
+      if (result['success'] == true) {
+        final data = result['data'];
+        _fullNameController.text = data['FullName'] ?? '';
+        _emailController.text = data['Email'] ?? '';
+        _phoneController.text = data['PhoneNumber'] ?? '';
+        _profileImageUrl = data['ProfileImageUrl'];
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _onImagePick() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image == null) return;
+
+    setState(() => _isLoading = true);
+    try {
+      // PDF Flow: Pick -> Upload to Cloud (Simulated here) -> Get URL -> Save to API
+      // TODO: Implement actual Cloudinary/AWS S3 upload service
+      const String fakeUrl = "https://placeholder.com/user_profile.png";
+      
+      final result = await _patientService.updateProfile(profileImageUrl: fakeUrl);
+      if (result['success'] == true) {
+        setState(() => _profileImageUrl = fakeUrl);
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    final isValid = _formKey.currentState?.validate() ?? false;
+    if (!isValid) return;
+
+    setState(() => _isLoading = true);
+    try {
+      final result = await _patientService.updateProfile(
+        fullName: _fullNameController.text.trim(),
+        phoneNumber: _phoneController.text.trim(),
+        email: _emailController.text.trim(),
+      );
+
+      if (!mounted) return;
+
+      if (result['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile saved successfully!'), backgroundColor: Colors.green),
+        );
+        Navigator.pop(context, true);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result['message'] ?? 'Save failed'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.verticalBackgroundGradient,
-        ),
-        child: SafeArea(
+    return Container(
+      decoration: const BoxDecoration(gradient: AppColors.verticalBackgroundGradient),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
           child: Column(
             children: [
-              ProfileDetailsHeader(
-                onBack: () => Navigator.pop(context),
-                onSave: _saveProfile,
-              ),
-
+              ProfileDetailsHeader(onBack: () => Navigator.pop(context), onSave: _saveProfile),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.all(20.w),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        ProfilePhotoPicker(
-                          picker: _picker,
-                          onImagePicked: (file) {
-                            setState(() => _pickedImageFile = file);
-                          },
+                child: _isLoading 
+                  ? const Center(child: CircularProgressIndicator()) 
+                  : SingleChildScrollView(
+                      padding: EdgeInsets.all(20.w),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          children: [
+                            GestureDetector(
+                              onTap: _onImagePick,
+                              child: ProfilePhotoPicker(picker: _picker, imageUrl: _profileImageUrl),
+                            ),
+                            SizedBox(height: 30.h),
+                            ProfileTextField(
+                              controller: _fullNameController,
+                              label: 'Full Name',
+                              hintText: 'Enter name',
+                              // Requirement: Optional validators
+                              validator: (v) => null, 
+                            ),
+                            SizedBox(height: 16.h),
+                            ProfileTextField(
+                              controller: _phoneController,
+                              label: 'Phone Number',
+                              hintText: 'Enter phone',
+                              keyboardType: TextInputType.phone,
+                            ),
+                            SizedBox(height: 16.h),
+                            ProfileTextField(
+                              controller: _emailController,
+                              label: 'Email',
+                              hintText: 'Enter email',
+                              keyboardType: TextInputType.emailAddress,
+                            ),
+                            SizedBox(height: 40.h),
+                            ProfileDetailsActions(onCancel: () => Navigator.pop(context), onSave: _saveProfile),
+                          ],
                         ),
-                        SizedBox(height: 30.h),
-
-                        ProfileTextField(
-                          controller: _fullNameController,
-                          label: 'Full Name',
-                          hintText: 'Toka Yasser',
-                          validator: (value) {
-                            final v = value?.trim() ?? '';
-                            if (v.isEmpty) return 'Full name is required';
-                            return null;
-                          },
-                        ),
-                        SizedBox(height: 16.h),
-
-                        ProfileTextField(
-                          controller: _phoneController,
-                          label: 'Phone Number',
-                          hintText: '01012280268',
-                          keyboardType: TextInputType.phone,
-                        ),
-                        SizedBox(height: 16.h),
-
-                        ProfileTextField(
-                          controller: _emailController,
-                          label: 'Email',
-                          hintText: 'tokayasser@gamil.com',
-                          keyboardType: TextInputType.emailAddress,
-                          validator: (value) {
-                            final v = value?.trim() ?? '';
-                            if (v.isEmpty) return 'Email is required';
-                            if (!v.contains('@')) return 'Enter a valid email';
-                            return null;
-                          },
-                        ),
-                        SizedBox(height: 16.h),
-
-                        ProfileDateField(
-                          controller: _dobController,
-                          onTap: () => _selectDate(context),
-                        ),
-                        SizedBox(height: 40.h),
-
-                        ProfileDetailsActions(
-                          onCancel: () => Navigator.pop(context),
-                          onSave: _saveProfile,
-                        ),
-                        SizedBox(height: 20.h),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
               ),
             ],
           ),
         ),
       ),
     );
-  }
-
-  Future<void> _selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1950),
-      lastDate: DateTime.now(),
-    );
-    if (picked != null) {
-      setState(() {
-        _dobController.text =
-            '${picked.day.toString().padLeft(2, '0')} / ${picked.month.toString().padLeft(2, '0')} / ${picked.year}';
-      });
-    }
-  }
-
-  void _saveProfile() {
-    final isValid = _formKey.currentState?.validate() ?? false;
-    if (!isValid) return;
-
-    if (_pickedImageFile != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile image updated. Saving...'),
-          backgroundColor: Color(0xFF4CAF50),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile saved successfully!'),
-          backgroundColor: Color(0xFF4CAF50),
-        ),
-      );
-    }
   }
 }

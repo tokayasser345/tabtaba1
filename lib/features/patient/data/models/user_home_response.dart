@@ -48,4 +48,15 @@ class UserHomeResponse {
     if (v is num) return v.toDouble();
     return double.tryParse(v?.toString() ?? '') ?? 0;
   }
+
+  /// True when the API returned an empty/default dashboard payload.
+  bool get isEffectivelyEmpty =>
+      currentStatus.isEmpty &&
+      streakDays == 0 &&
+      meditationMins == 0 &&
+      meditationIncreaseRate.isEmpty &&
+      activitiesDone == 0 &&
+      topActivity.isEmpty &&
+      moodAverage == 0 &&
+      totalMoodEntries == 0;
 }

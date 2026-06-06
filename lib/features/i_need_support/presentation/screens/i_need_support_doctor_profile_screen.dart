@@ -599,6 +599,12 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
             height: 54.h,
             child: ElevatedButton(
               onPressed: () {
+                if (selectedTime == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Please select a date and time first')),
+                  );
+                  return;
+                }
                 Navigator.push(
                   context,
                   MaterialPageRoute(

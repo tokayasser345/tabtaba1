@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tabtaba/core/constants/app_assets.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/features/knowledge/data/models/knowledge_item_model.dart';
 import 'package:tabtaba/features/knowledge/data/models/knowledge_library_response.dart';
@@ -125,7 +124,7 @@ class _KnowledgeLibraryScreenState extends State<KnowledgeLibraryScreen> {
           childAspectRatio: 0.85,
         ),
         itemCount: 6,
-        itemBuilder: (_, __) => Container(
+        itemBuilder: (context, index) => Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20.r),
@@ -271,7 +270,7 @@ class _TopicCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             item.thumbnailUrl.isNotEmpty
-                ? Image.network(item.thumbnailUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _buildFallbackImage())
+                ? Image.network(item.thumbnailUrl, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => _buildFallbackImage())
                 : _buildFallbackImage(),
             Container(
               decoration: BoxDecoration(

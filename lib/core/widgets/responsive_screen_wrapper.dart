@@ -39,6 +39,7 @@ class ResponsiveScreenWrapper extends StatelessWidget {
     final isKeyboardVisible = ResponsiveUtils.isKeyboardVisible(context);
     
     return Scaffold(
+      backgroundColor: Colors.transparent,
       key: scaffoldKey,
       extendBodyBehindAppBar: extendBodyBehindAppBar,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
@@ -50,16 +51,7 @@ class ResponsiveScreenWrapper extends StatelessWidget {
       bottomNavigationBar: bottomNavigationBar,
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFDFBFF),
-              Color(0xFFEAF6FF),
-              Color(0xFFFFF8E9),
-            ],
-            stops: [0.0, 0.5, 1.0],
-          ),
+          gradient: AppColors.verticalBackgroundGradient,
         ),
         child: SafeArea(
           child: body,

@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/features/knowledge/data/models/knowledge_item_model.dart';
 import 'package:tabtaba/features/knowledge/data/services/knowledge_service.dart';
-import 'package:shimmer/shimmer.dart';
 
 class KnowledgeDetailScreen extends StatefulWidget {
   final int itemId;
@@ -107,7 +106,7 @@ class _KnowledgeDetailScreenState extends State<KnowledgeDetailScreen> {
                             : Image.network(
                                 _item!.thumbnailUrl.isNotEmpty ? _item!.thumbnailUrl : 'https://via.placeholder.com/400x200',
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Icon(Icons.image, size: 50.w, color: Colors.grey),
+                                errorBuilder: (context, error, stackTrace) => Icon(Icons.image, size: 50.w, color: Colors.grey),
                               ),
                       ),
                       Padding(

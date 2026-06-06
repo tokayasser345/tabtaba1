@@ -2,60 +2,43 @@ import 'package:dio/dio.dart';
 import 'package:tabtaba/core/api/api_response_helper.dart';
 import 'package:tabtaba/core/api/api_service.dart';
 import 'package:tabtaba/core/constants/api_constants.dart';
-import '../models/knowledge_item_model.dart';
-import '../models/knowledge_library_response.dart';
 
-/// Knowledge Library API — PDF Page 4, Postman "Knowledge" folder.
+/// Knowledge Library service — Tabtaba Backend API Documentation, Page 4.
 class KnowledgeService {
   KnowledgeService({ApiService? apiService})
       : _apiService = apiService ?? ApiService();
 
   final ApiService _apiService;
 
-  /// GET /api/Knowledge?pageNumber=&pageSize=&contentType=&category=
-  Future<ServiceResult> getKnowledgeLibrary({
+  /// GET /api/Knowledge (PDF Page 4)
+  /// Query: { ContentType, Category, PageNumber, PageSize }
+  Future<Map<String, dynamic>> getKnowledgeLibrary({
     String? contentType,
     String? category,
     int pageNumber = 1,
     int pageSize = 10,
   }) async {
     try {
-      final response = await _apiService.dio.get(
+      final response = await _apiService.dio.get<Map<String, dynamic>>(
         ApiConstants.knowledge,
         queryParameters: {
-          'pageNumber': pageNumber,
-          'pageSize': pageSize,
-          if (contentType != null) 'contentType': contentType,
-          if (category != null) 'category': category,
+          'PageNumber': pageNumber,
+          'PageSize': pageSize,
+          if (contentType != null) 'ContentType': contentType,
+          if (category != null) 'Category': category,
         },
       );
-      final raw = unwrapData(response.data) ?? response.data;
-      if (raw is Map<String, dynamic>) {
-        return apiSuccess(data: KnowledgeLibraryResponse.fromJson(raw));
-      }
-      return apiSuccess(
-        data: const KnowledgeLibraryResponse(
-          knowledgeItems: [],
-          totalCount: 0,
-          pageNumber: 1,
-          pageSize: 10,
-          totalPages: 0,
-        ),
-      );
+      return {'success': true, 'data': response.data};
     } on DioException catch (e) {
-      return apiFailureFromDio(e);
+      return _failureMap(e);
     }
   }
-
-  /// GET /api/Knowledge/{id} → KnowledgeDetailsDTO
-  Future<KnowledgeItemModel?> getDetails(int id) => getVideoDetails(id);
 
   Future<KnowledgeItemModel?> getVideoDetails(int id) async {
     try {
       final response = await _apiService.dio.get('${ApiConstants.knowledge}/$id');
-      final raw = unwrapData(response.data) ?? response.data;
-      if (raw is Map<String, dynamic>) {
-        return KnowledgeItemModel.fromJson(raw);
+      if (response.statusCode == 200 && response.data != null) {
+        return KnowledgeItemModel.fromJson(response.data);
       }
       return null;
     } catch (_) {
@@ -63,29 +46,31 @@ class KnowledgeService {
     }
   }
 
-  /// POST /api/Knowledge/{id}/bookmark
+  /// POST /api/Knowledge/{id}/bookmark (PDF Page 4)
   Future<bool> toggleBookmark(int id) async {
     try {
-      final response =
-          await _apiService.dio.post('${ApiConstants.knowledge}/$id/bookmark');
+      final response = await _apiService.dio.post(
+        '${ApiConstants.knowledge}/$id/bookmark',
+      );
       return response.statusCode == 200;
     } catch (_) {
       return false;
     }
   }
 
-  /// POST /api/Knowledge/{id}/like
+  /// POST /api/Knowledge/{id}/like (PDF Page 4)
   Future<bool> toggleLike(int id) async {
     try {
-      final response =
-          await _apiService.dio.post('${ApiConstants.knowledge}/$id/like');
+      final response = await _apiService.dio.post(
+        '${ApiConstants.knowledge}/$id/like',
+      );
       return response.statusCode == 200;
     } catch (_) {
       return false;
     }
   }
 
-  /// POST /api/Knowledge/{id}/increment-views — silent, fire-and-forget.
+  /// POST /api/Knowledge/{id}/increment-views (PDF Page 4)
   Future<void> incrementViews(int id) async {
     try {
       await _apiService.dio.post(
@@ -94,31 +79,13 @@ class KnowledgeService {
     } catch (_) {}
   }
 
-  /// GET /api/Knowledge/saved
-  Future<ServiceResult> getSavedContent({
-    int pageNumber = 1,
-    int pageSize = 10,
-  }) async {
-    try {
-      final response = await _apiService.dio.get(
-        ApiConstants.knowledgeSaved,
-        queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
-      );
-      final raw = unwrapData(response.data) ?? response.data;
-      if (raw is Map<String, dynamic>) {
-        return apiSuccess(data: KnowledgeLibraryResponse.fromJson(raw));
-      }
-      return apiSuccess(
-        data: const KnowledgeLibraryResponse(
-          knowledgeItems: [],
-          totalCount: 0,
-          pageNumber: 1,
-          pageSize: 10,
-          totalPages: 0,
-        ),
-      );
-    } on DioException catch (e) {
-      return apiFailureFromDio(e);
-    }
+  Map<String, dynamic> _failureMap(DioException exception) {
+    final apiException = apiExceptionFrom(exception)!;
+    return {
+      'success': false,
+      'message': apiException.displayMessage,
+      'statusCode': apiException.statusCode,
+      'errorCode': apiException.errorCode,
+    };
   }
 }

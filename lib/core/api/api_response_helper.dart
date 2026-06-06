@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:tabtaba/core/api/api_service.dart';
+import 'package:tabtaba/core/api/api_exception.dart';
 
 /// Standardized service-layer response map used across all API services.
 typedef ServiceResult = Map<String, dynamic>;
@@ -11,7 +11,13 @@ ServiceResult apiSuccess({dynamic data, String? message}) => {
     };
 
 ServiceResult apiFailureFromDio(DioException exception) {
-  final apiException = apiExceptionFrom(exception)!;
+  final apiException = apiExceptionFrom(exception);
+  if (apiException == null) {
+    return {
+      'success': false,
+      'message': 'An unknown error occurred',
+    };
+  }
   return {
     'success': false,
     'message': apiException.displayMessage,

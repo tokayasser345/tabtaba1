@@ -138,8 +138,15 @@ class _INeedSupportBookingScreenState extends State<INeedSupportBookingScreen> {
         );
       } else {
         if (!mounted) return;
+        final errorCode = response['errorCode'];
+        String msg = response['message']?.toString() ?? 'Unknown error';
+        if (errorCode == 'NO_SESSIONS') {
+           msg = 'You have no remaining sessions. Please purchase a plan first.';
+        } else if (errorCode == 'DOCTOR_MISMATCH') {
+           msg = 'This doctor does not match your subscription. Please choose another therapist.';
+        }
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to book appointment: ${response['message']}')),
+          SnackBar(content: Text(msg)),
         );
       }
     } catch (e) {
