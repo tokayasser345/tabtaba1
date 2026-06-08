@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tabtaba/core/models/therapist_profile_model.dart';
+import 'package:tabtaba/core/services/therapist_service.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_booking_screen.dart';
-import 'package:tabtaba/features/i_need_support/data/models/therapist_profile_model.dart';
-import 'package:tabtaba/features/i_need_support/data/services/session_service.dart';
 
 class DoctorProfileScreen extends StatefulWidget {
   final Therapist doctor;
@@ -14,7 +14,7 @@ class DoctorProfileScreen extends StatefulWidget {
 }
 
 class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
-  final SessionService _sessionService = SessionService();
+  final TherapistService _therapistService = TherapistService();
   TherapistProfileModel? _profile;
   bool _isFetchingDetails = true;
   String? _errorMessage;
@@ -39,7 +39,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
       final profileId = widget.doctor.therapistGuid.isNotEmpty
           ? widget.doctor.therapistGuid
           : widget.doctor.id.toString();
-      final profile = await _sessionService.getTherapistProfile(profileId);
+      final profile = await _therapistService.getTherapistProfile(profileId);
       if (mounted) {
         setState(() {
           _profile = profile;

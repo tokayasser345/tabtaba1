@@ -1,0 +1,22 @@
+{
+  "my_profile": "ملفي الشخصي",
+  "full_name": "الاسم الكامل",
+  "email": "البريد الإلكتروني",
+  "phone_number": "رقم الهاتف",
+  "save": "حفظ",
+  "profile_saved": "تم حفظ الملف الشخصي",
+  "edit_profile": "تعديل الملف الشخصي",
+  "tap_to_change_photo": "اضغط لتغيير الصورة",
+  "mood_vibe": "مزاجك اليوم",
+  "daily_streak": "النشاط اليومي",
+  "meditation": "التأمل",
+  "days": "أيام",
+  "mins": "دقائق",
+  "wellness_snapshot": "لمحة عن العافية",
+  "calendar_activities": "أنشطة التقويم",
+  "explore_library": "استكشف المكتبة",
+  "depressed": "مكتئب",
+  "sad": "حزين",
+  "neutral": "عادي",
+  "happy": "سعيد"
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
+import 'package:tabtaba/core/services/patient_state_service.dart';
 
 class AppearanceScreen extends StatefulWidget {
   const AppearanceScreen({super.key});
@@ -15,8 +16,8 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent, // مهم عشان الـ Gradient يظهر
-      extendBodyBehindAppBar: true, // عشان الـ AppBar يكون شفاف فوق الـ Gradient
+      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -38,7 +39,6 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
         ),
         centerTitle: true,
       ),
-      // ✅ هنا التعديل: استخدام Container مع الـ Gradient بتاعك
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -84,9 +84,19 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
                   ),
                 ),
                 SizedBox(height: 12.h),
-                _buildLanguageOption('EN', 'English (US)', true),
-                SizedBox(height: 12.h),
-                _buildLanguageOption('AR', 'العربية', false),
+                ListenableBuilder(
+                  listenable: PatientStateService(),
+                  builder: (context, _) {
+                    final currentLang = PatientStateService().locale.languageCode;
+                    return Column(
+                      children: [
+                        _buildLanguageOption('EN', 'English (US)', currentLang == 'en', 'en'),
+                        SizedBox(height: 12.h),
+                        _buildLanguageOption('AR', 'العربية', currentLang == 'ar', 'ar'),
+                      ],
+                    );
+                  },
+                ),
                 SizedBox(height: 100.h),
               ],
             ),
@@ -104,7 +114,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
         child: Container(
           padding: EdgeInsets.symmetric(vertical: 20.h),
           decoration: BoxDecoration(
-            color: AppColors.white, // الكروت لازم تكون بيضاء عشان تبان فوق الـ Gradient
+            color: AppColors.white,
             borderRadius: BorderRadius.circular(16.r),
             border: isSelected
                 ? Border.all(color: AppColors.primary, width: 2)
@@ -148,47 +158,52 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
     );
   }
 
-  Widget _buildLanguageOption(String code, String name, bool isSelected) {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppColors.white, // الكروت بيضاء
-        borderRadius: BorderRadius.circular(16.r),
-        border: isSelected
-            ? Border.all(color: AppColors.primary, width: 2)
-            : null,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40.w,
-            height: 40.w,
-            decoration: const BoxDecoration(
-              color: AppColors.successLight,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                code,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
+  Widget _buildLanguageOption(String code, String name, bool isSelected, String langCode) {
+    return GestureDetector(
+      onTap: () {
+        PatientStateService().setLocale(langCode);
+      },
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(16.r),
+          border: isSelected
+              ? Border.all(color: AppColors.primary, width: 2)
+              : null,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40.w,
+              height: 40.w,
+              decoration: const BoxDecoration(
+                color: AppColors.successLight,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  code,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(width: 12.w),
-          Text(
-            name,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textDark,
+            SizedBox(width: 12.w),
+            Text(
+              name,
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textDark,
+              ),
             ),
-          ),
-          const Spacer(),
-          if (isSelected) Icon(Icons.check_circle, color: AppColors.primary),
-        ],
+            const Spacer(),
+            if (isSelected) const Icon(Icons.check_circle, color: AppColors.primary),
+          ],
+        ),
       ),
     );
   }

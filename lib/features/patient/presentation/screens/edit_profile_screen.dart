@@ -7,10 +7,7 @@ import 'package:tabtaba/core/services/profile_image_upload_service.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/core/utils/date_formatter.dart';
 import 'package:tabtaba/core/widgets/branded_shimmer.dart';
-import 'package:tabtaba/features/patient/data/models/patient_profile_response.dart';
-import 'package:tabtaba/features/patient/data/models/update_user_profile_command.dart';
-import 'package:tabtaba/features/patient/data/services/patient_service.dart';
-
+// Removed old data models and services
 /// Edit patient profile — PUT /api/Patient/update-profile (PDF Page 27).
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -20,7 +17,8 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  final PatientService _patientService = PatientService();
+  // Mock service logic
+
   final ProfileImageUploadService _uploadService = ProfileImageUploadService();
   final ImagePicker _picker = ImagePicker();
 
@@ -54,19 +52,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _fetchProfile() async {
     setState(() => _isLoading = true);
-    final result = await _patientService.getProfileDetails();
+    await Future.delayed(const Duration(milliseconds: 500)); // Simulate fetch
     if (!mounted) return;
 
     setState(() {
       _isLoading = false;
-      if (result['success'] == true && result['data'] is PatientProfileResponse) {
-        final profile = result['data'] as PatientProfileResponse;
-        _nameController.text = profile.fullName;
-        _emailController.text = profile.email;
-        _phoneController.text = profile.phoneNumber;
-        _profileImageUrl = profile.profileImageUrl;
-        _dateOfBirth = profile.dateOfBirth ?? DateTime(2000, 1, 1);
-      }
+      _nameController.text = 'Dragon';
+      _emailController.text = 'dragon@example.com';
+      _phoneController.text = '+201234567890';
+      _profileImageUrl = null;
+      _dateOfBirth = DateTime(2000, 1, 1);
     });
   }
 
@@ -129,43 +124,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
 
     setState(() => _isSaving = true);
+    await Future.delayed(const Duration(seconds: 1)); // Simulate save
 
-    final dob = _dateOfBirth ?? DateTime(2000, 1, 1);
-    final command = UpdateUserProfileCommand(
-      fullName: _nameController.text.trim(),
-      phoneNumber: _phoneController.text.trim(),
-      email: _emailController.text.trim(),
-      dateOfBirth: ApiDateFormatter.toIso8601Utc(dob),
-      profileImageUrl: _profileImageUrl,
-    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
 
-    try {
-      final result = await _patientService.updateProfile(command);
-
-      if (!mounted) return;
-      setState(() => _isSaving = false);
-
-      if (result['success'] == true) {
-        _showSnackBar('Profile saved successfully!', isError: false);
-        Navigator.pop(context, true);
-        return;
-      }
-
-      debugPrint('--- PROFILE SAVE ERROR ---');
-      debugPrint(result.toString());
-
-      _showSnackBar(
-        result['message']?.toString() ?? 'Failed to save profile',
-        isError: true,
-      );
-    } catch (e, stack) {
-      if (!mounted) return;
-      setState(() => _isSaving = false);
-      debugPrint('--- PROFILE SAVE EXCEPTION ---');
-      debugPrint(e.toString());
-      debugPrint(stack.toString());
-      _showSnackBar('An unexpected error occurred: $e', isError: true);
-    }
+    _showSnackBar('Profile saved successfully!', isError: false);
+    Navigator.pop(context, true);
   }
 
   void _showSnackBar(String message, {required bool isError}) {

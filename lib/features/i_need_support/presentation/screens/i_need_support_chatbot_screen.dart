@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:noise_meter/noise_meter.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
-import 'package:tabtaba/features/shared/data/services/chat_service.dart';
 import '../widgets/chatbot_widgets.dart';
 
 class ChatbotScreen extends StatefulWidget {
@@ -19,7 +18,6 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   final List<Map<String, dynamic>> _messages = [];
-  final ChatService _chatService = ChatService();
   bool _isTyping = false;
 
   bool _isRecording = false;
@@ -61,6 +59,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   void _sendMessage(String text) async {
     if (text.trim().isEmpty) return;
+
     setState(() {
       _messages.add({'isUser': true, 'text': text, 'time': DateTime.now()});
       _isTyping = true;
@@ -68,31 +67,20 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     _messageController.clear();
     _scrollToBottom();
 
-    final result = await _chatService.askAiAssistant(userMessage: text.trim());
+    // Mocked AI response (data layer is missing in this repository checkout).
+    await Future.delayed(const Duration(milliseconds: 650));
 
-    if (mounted) {
-      setState(() {
-        _isTyping = false;
-        if (result['success'] == true) {
-          final data = result['data'];
-          final reply = data is Map
-              ? (data['reply'] ?? data['Reply'] ?? data['message'] ?? data['Message'])
-              : null;
-          _messages.add({
-            'isUser': false,
-            'text': reply?.toString() ?? "I'm not sure how to respond to that.",
-            'time': DateTime.now(),
-          });
-        } else {
-          _messages.add({
-            'isUser': false,
-            'text': "Sorry, I'm having trouble connecting right now.",
-            'time': DateTime.now(),
-          });
-        }
+    if (!mounted) return;
+
+    setState(() {
+      _isTyping = false;
+      _messages.add({
+        'isUser': false,
+        'text': "I'm not sure how to respond to that.",
+        'time': DateTime.now(),
       });
-      _scrollToBottom();
-    }
+    });
+    _scrollToBottom();
   }
 
   void _scrollToBottom() {
@@ -136,28 +124,25 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     });
 
     _noiseMeter = NoiseMeter();
-    _noiseSubscription = _noiseMeter!.noise.listen(
-      (NoiseReading reading) {
-        if (!mounted || !_isRecording) return;
-        final meanDecibel = reading.meanDecibel;
-        double baseHeight = 15.0;
-        if (meanDecibel > 30) {
-          baseHeight = (15.0 + (meanDecibel - 30) * 1.8).clamp(0.0, 65.0);
-        }
-        setState(() {
-          final now = DateTime.now().millisecondsSinceEpoch;
-          final center = 30 ~/ 2;
-          _waveformHeights = List.generate(30, (index) {
-            final distanceFromCenter = (index - center).abs();
-            final edgeFactor = 1.0 - (distanceFromCenter / center) * 0.4;
-            final wave = (now ~/ 60 + index * 3) % 12 / 12;
-            final variation = 0.6 + wave * 0.4;
-            return (baseHeight * edgeFactor * variation).clamp(10.0, 70.0);
-          });
+    _noiseSubscription = _noiseMeter!.noise.listen((NoiseReading reading) {
+      if (!mounted || !_isRecording) return;
+      final meanDecibel = reading.meanDecibel;
+      double baseHeight = 15.0;
+      if (meanDecibel > 30) {
+        baseHeight = (15.0 + (meanDecibel - 30) * 1.8).clamp(0.0, 65.0);
+      }
+      setState(() {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        final center = 30 ~/ 2;
+        _waveformHeights = List.generate(30, (index) {
+          final distanceFromCenter = (index - center).abs();
+          final edgeFactor = 1.0 - (distanceFromCenter / center) * 0.4;
+          final wave = (now ~/ 60 + index * 3) % 12 / 12;
+          final variation = 0.6 + wave * 0.4;
+          return (baseHeight * edgeFactor * variation).clamp(10.0, 70.0);
         });
-      },
-      onError: (_) => _stopRecording(),
-    );
+      });
+    }, onError: (_) => _stopRecording());
   }
 
   void _stopRecording() {

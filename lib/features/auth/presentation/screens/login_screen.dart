@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:tabtaba/core/routes/auth_router.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
-import 'package:tabtaba/features/auth/data/models/login_response.dart';
-import 'package:tabtaba/features/auth/data/services/auth_service.dart';
+import 'package:tabtaba/l10n/app_localizations.dart';
 
 import 'register_screen.dart';
 
@@ -31,7 +29,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  final _authService = AuthService();
   bool _isLoading = false;
 
   void _onContinue() async {
@@ -39,36 +36,24 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter email and password')),
-      );
+      final t = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(t.loginFillEmailAndPassword)));
       return;
     }
 
     setState(() => _isLoading = true);
 
-    final result = await _authService.login(
-      email: email,
-      password: password,
-      agreeToTerms: true, // As per Postman payload
-    );
+    await Future.delayed(
+      const Duration(seconds: 1),
+    ); // Simulate network request
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (result['success'] == true) {
-      const storage = FlutterSecureStorage();
-      final token = await storage.read(key: 'access_token');
-      debugPrint(' [LOGIN DEBUG] ACCESS TOKEN: $token');
-
-      final loginResponse = result['loginResponse'] as LoginResponse?;
-      final role = result['role'] as String? ?? loginResponse?.role;
-      AuthRouter.navigateForRole(context, role);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result['message'] ?? 'Login failed')),
-      );
-    }
+    // Hardcode Patient route for UI mockup
+    AuthRouter.navigateForRole(context, 'Patient');
   }
 
   @override
@@ -80,17 +65,14 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             SafeArea(
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 24.w,
-                  vertical: 20.h,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(height: 20.h),
                     // Title
                     Text(
-                      'Sign in to your\naccount',
+                      AppLocalizations.of(context)!.loginTitle,
                       style: TextStyle(
                         fontSize: 32.sp,
                         fontWeight: FontWeight.bold,
@@ -102,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Subtitle
                     Text(
-                      'Log in to access your account to continue your journey towards mental health',
+                      AppLocalizations.of(context)!.loginSubtitle,
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: AppColors.textSecondary,
@@ -113,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Email Field
                     Text(
-                      'tabtaba Email Address',
+                      AppLocalizations.of(context)!.loginEmailLabel,
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
@@ -126,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       style: TextStyle(fontSize: 14.sp),
                       decoration: InputDecoration(
-                        hintText: 'Enter your email',
+                        hintText: AppLocalizations.of(context)!.loginEmailHint,
                         hintStyle: TextStyle(fontSize: 14.sp),
                         prefixIcon: Icon(
                           Icons.mail_outline,
@@ -138,15 +120,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         contentPadding: EdgeInsets.symmetric(vertical: 14.h),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(
-                            color: AppColors.border,
-                          ),
+                          borderSide: const BorderSide(color: AppColors.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(
-                            color: AppColors.border,
-                          ),
+                          borderSide: const BorderSide(color: AppColors.border),
                         ),
                       ),
                     ),
@@ -154,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Password Field
                     Text(
-                      'Password',
+                      AppLocalizations.of(context)!.loginPasswordLabel,
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
@@ -167,22 +145,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       obscureText: _obscurePassword,
                       style: TextStyle(fontSize: 14.sp),
                       decoration: InputDecoration(
-                        hintText: '••••••••••',
+                        hintText: AppLocalizations.of(
+                          context,
+                        )!.loginPasswordHint,
                         hintStyle: TextStyle(fontSize: 14.sp),
                         filled: true,
                         fillColor: Colors.white,
                         contentPadding: EdgeInsets.symmetric(vertical: 14.h),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(
-                            color: AppColors.border,
-                          ),
+                          borderSide: const BorderSide(color: AppColors.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(
-                            color: AppColors.border,
-                          ),
+                          borderSide: const BorderSide(color: AppColors.border),
                         ),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -215,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           );
                         },
                         child: Text(
-                          'Forgot password?',
+                          AppLocalizations.of(context)!.loginForgotPassword,
                           style: TextStyle(
                             color: AppColors.textLink,
                             fontWeight: FontWeight.w600,
@@ -229,22 +205,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     // Or sign in with
                     Row(
                       children: [
-                        const Expanded(
-                          child: Divider(color: AppColors.border),
-                        ),
+                        const Expanded(child: Divider(color: AppColors.border)),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: Text(
-                            'Or sign in with',
+                            AppLocalizations.of(context)!.loginOrSignInWith,
                             style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 13.sp,
                             ),
                           ),
                         ),
-                        const Expanded(
-                          child: Divider(color: AppColors.border),
-                        ),
+                        const Expanded(child: Divider(color: AppColors.border)),
                       ],
                     ),
                     SizedBox(height: 20.h),
@@ -287,7 +259,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         onTap: () {},
                         child: Text.rich(
                           TextSpan(
-                            text: 'Don\'t have an account, ',
+                            text: AppLocalizations.of(
+                              context,
+                            )!.loginDontHaveAccountPrefix,
                             style: TextStyle(
                               color: AppColors.textDark,
                               fontWeight: FontWeight.bold,
@@ -299,17 +273,21 @@ class _LoginScreenState extends State<LoginScreen> {
                                   onTap: () {
                                     Navigator.pushReplacement(
                                       context,
-                                      MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => const RegisterScreen(),
+                                      ),
                                     );
                                   },
                                   child: Text(
-                                    'Sign up',
-                                    style: TextStyle(color: AppColors.textLink, fontSize: 13.sp),
+                                    AppLocalizations.of(context)!.loginSignUp,
+                                    style: TextStyle(
+                                      color: AppColors.textLink,
+                                      fontSize: 13.sp,
+                                    ),
                                   ),
                                 ),
                               ),
                             ],
-                       
                           ),
                         ),
                       ),
@@ -320,7 +298,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     Center(
                       child: Text.rich(
                         TextSpan(
-                          text: 'I Agree with ',
+                          text: AppLocalizations.of(
+                            context,
+                          )!.loginIAgreeWithPrefix,
                           style: TextStyle(
                             color: AppColors.textDark,
                             fontSize: 12.sp,
@@ -328,13 +308,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           children: [
                             TextSpan(
-                              text: 'Terms of Service',
-                              style: TextStyle(color: AppColors.textLink, fontSize: 12.sp),
+                              text: AppLocalizations.of(
+                                context,
+                              )!.loginTermsOfService,
+                              style: TextStyle(
+                                color: AppColors.textLink,
+                                fontSize: 12.sp,
+                              ),
                             ),
-                            const TextSpan(text: ' and '),
                             TextSpan(
-                              text: 'Privacy Policy',
-                              style: TextStyle(color: AppColors.textLink, fontSize: 12.sp),
+                              text: AppLocalizations.of(context)!.loginAnd,
+                            ),
+                            TextSpan(
+                              text: AppLocalizations.of(
+                                context,
+                              )!.loginPrivacyPolicy,
+                              style: TextStyle(
+                                color: AppColors.textLink,
+                                fontSize: 12.sp,
+                              ),
                             ),
                           ],
                         ),
@@ -344,7 +336,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Continue Button
                     GreenButton(
-                      label: 'Continue',
+                      label: AppLocalizations.of(context)!.loginContinueButton,
                       onTap: _onContinue,
                       isLoading: _isLoading,
                     ),

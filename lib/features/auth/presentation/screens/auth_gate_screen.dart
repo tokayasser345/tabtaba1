@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tabtaba/core/routes/app_routes.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
-import 'package:tabtaba/features/auth/data/services/auth_service.dart';
 
-/// Startup gate: restores session and routes by saved Role (PDF Page 18).
+/// Startup gate: routes to the welcome screen for UI-only mode
 class AuthGateScreen extends StatefulWidget {
   const AuthGateScreen({super.key});
 
@@ -12,8 +12,6 @@ class AuthGateScreen extends StatefulWidget {
 }
 
 class _AuthGateScreenState extends State<AuthGateScreen> {
-  final AuthService _authService = AuthService();
-
   @override
   void initState() {
     super.initState();
@@ -21,9 +19,9 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
   }
 
   Future<void> _resolveStartupRoute() async {
-    final route = await _authService.resolveStartupRoute();
+    await Future.delayed(const Duration(seconds: 1)); // Simulate splash delay
     if (!mounted) return;
-    Navigator.pushReplacementNamed(context, route);
+    Navigator.pushReplacementNamed(context, AppRoutes.welcome);
   }
 
   @override

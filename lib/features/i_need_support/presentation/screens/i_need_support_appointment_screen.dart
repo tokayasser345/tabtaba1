@@ -2,61 +2,58 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tabtaba/core/constants/app_assets.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
-import 'package:tabtaba/features/i_need_support/data/models/create_appointment_command.dart';
-import 'package:tabtaba/features/i_need_support/data/services/session_service.dart';
-import 'package:tabtaba/features/patient/data/services/patient_service.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_session_complete_screen.dart';
+import 'package:tabtaba/l10n/app_localizations.dart';
 
 class AppointmentCalendarScreen extends StatefulWidget {
   const AppointmentCalendarScreen({super.key});
 
   @override
-  State<AppointmentCalendarScreen> createState() => _AppointmentCalendarScreenState();
+  State<AppointmentCalendarScreen> createState() =>
+      _AppointmentCalendarScreenState();
 }
 
 class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
-  final SessionService _sessionService = SessionService();
-  final PatientService _patientService = PatientService();
   int selectedDay = 17;
   String? selectedTime;
   String? selectedReminder;
   bool _isBooking = false;
 
-  final List<String> times = ['10:00 AM', '12:00 AM', '02:00 PM', '03:00 PM', '04:00 PM'];
-  final List<String> reminders = ['30 Minit', '40 Minit', '25 Minit', '10 Minit', '35 Minit'];
+  // Mocked data (data/services layer is not present in this repository checkout)
+  final List<String> times = [
+    '10:00 AM',
+    '12:00 AM',
+    '02:00 PM',
+    '03:00 PM',
+    '04:00 PM',
+  ];
+  final List<String> reminders = [
+    '30 Minit',
+    '40 Minit',
+    '25 Minit',
+    '10 Minit',
+    '35 Minit',
+  ];
 
   Future<void> _confirmBooking() async {
+    final t = AppLocalizations.of(context)!;
+
     if (selectedTime == null || selectedReminder == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select time and reminder')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(t.pleaseSelectTimeAndReminder)));
       return;
     }
 
     setState(() => _isBooking = true);
-    
-    final patientId = await _patientService.getPatientId() ?? 0;
-    final command = CreateAppointmentCommand(
-      dateTime: DateTime(2024, 2, selectedDay, 14, 0).toUtc().toIso8601String(),
-      sessionType: 'Video',
-      durationMinutes: 45,
-      locationMode: 'Online',
-      price: 200,
-      patientId: patientId,
-      doctorId: 1,
-    );
-    final result = await _sessionService.createAppointment(command);
 
-    if (mounted) {
-      setState(() => _isBooking = false);
-      if (result['success']) {
-        _showThankYouDialog(context);
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result['message'] ?? 'Booking failed')),
-        );
-      }
-    }
+    // Simulate request
+    await Future.delayed(const Duration(milliseconds: 600));
+
+    if (!mounted) return;
+
+    setState(() => _isBooking = false);
+    _showThankYouDialog(context);
   }
 
   @override
@@ -67,12 +64,20 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.textDark, size: 18),
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: AppColors.textDark,
+            size: 18,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Appointment',
-          style: TextStyle(color: AppColors.successGreen, fontWeight: FontWeight.bold, fontSize: 18.sp),
+          AppLocalizations.of(context)!.appointment,
+          style: TextStyle(
+            color: AppColors.successGreen,
+            fontWeight: FontWeight.bold,
+            fontSize: 18.sp,
+          ),
         ),
         actions: [
           Image.asset(AppAssets.logo, height: 40.h, fit: BoxFit.contain),
@@ -84,11 +89,7 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
         child: Column(
           children: [
             // Logo Center
-            Image.asset(
-              AppAssets.logo,
-              height: 60.h,
-              fit: BoxFit.contain,
-            ),
+            Image.asset(AppAssets.logo, height: 60.h, fit: BoxFit.contain),
             SizedBox(height: 16.h),
 
             // Calendar Card
@@ -107,16 +108,26 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                       children: [
                         Text(
                           'February 2021',
-                          style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Row(
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.chevron_left, color: Colors.white),
+                              icon: const Icon(
+                                Icons.chevron_left,
+                                color: Colors.white,
+                              ),
                               onPressed: () {},
                             ),
                             IconButton(
-                              icon: const Icon(Icons.chevron_right, color: Colors.white),
+                              icon: const Icon(
+                                Icons.chevron_right,
+                                color: Colors.white,
+                              ),
                               onPressed: () {},
                             ),
                           ],
@@ -129,13 +140,19 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 8.w),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) {
+                      children: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((
+                        d,
+                      ) {
                         return SizedBox(
                           width: 40.w,
                           child: Text(
                             d,
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white70, fontSize: 13.sp, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         );
                       }).toList(),
@@ -144,7 +161,10 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                   SizedBox(height: 8.h),
                   // Calendar Days
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 8.h,
+                    ),
                     child: Column(
                       children: [
                         _buildWeek([0, 0, 1, 2, 3, 4, 5, 6]),
@@ -170,15 +190,23 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                   topRight: Radius.circular(24.r),
                 ),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 15, offset: const Offset(0, -5)),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 15,
+                    offset: const Offset(0, -5),
+                  ),
                 ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Available Time',
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                    AppLocalizations.of(context)!.availableTime,
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textDark,
+                    ),
                   ),
                   SizedBox(height: 16.h),
                   Wrap(
@@ -192,7 +220,9 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                           width: 80.w,
                           height: 80.w,
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF064E3B) : AppColors.successGreen.withValues(alpha: 0.1),
+                            color: isSelected
+                                ? const Color(0xFF064E3B)
+                                : AppColors.successGreen.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -200,7 +230,9 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                               t,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: isSelected ? Colors.white : const Color(0xFF064E3B),
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF064E3B),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12.sp,
                               ),
@@ -213,8 +245,12 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                   SizedBox(height: 24.h),
 
                   Text(
-                    'Reminder Me Before',
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                    AppLocalizations.of(context)!.reminderMeBefore,
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textDark,
+                    ),
                   ),
                   SizedBox(height: 16.h),
                   Wrap(
@@ -228,7 +264,9 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                           width: 70.w,
                           height: 70.w,
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF064E3B) : AppColors.successGreen.withValues(alpha: 0.1),
+                            color: isSelected
+                                ? const Color(0xFF064E3B)
+                                : AppColors.successGreen.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -236,7 +274,9 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                               r,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: isSelected ? Colors.white : const Color(0xFF064E3B),
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF064E3B),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12.sp,
                               ),
@@ -255,15 +295,21 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                       onPressed: _isBooking ? null : _confirmBooking,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF064E3B),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
                         elevation: 0,
                       ),
-                      child: _isBooking 
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                          'Confirm',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
+                      child: _isBooking
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : Text(
+                              AppLocalizations.of(context)!.confirm,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -299,7 +345,9 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                   '$d',
                   style: TextStyle(
                     color: isSelected ? Colors.white : Colors.white,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
                     fontSize: 14.sp,
                   ),
                 ),
@@ -341,19 +389,31 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
               ),
               SizedBox(height: 24.h),
               Text(
-                'Thank You!',
-                style: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                AppLocalizations.of(context)!.thankYou,
+                style: TextStyle(
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textDark,
+                ),
               ),
               SizedBox(height: 8.h),
               Text(
-                'Your Appointment Successful',
-                style: TextStyle(fontSize: 16.sp, color: const Color(0xFF5C6BC0), fontWeight: FontWeight.w500),
+                AppLocalizations.of(context)!.yourAppointmentSuccessful,
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  color: const Color(0xFF5C6BC0),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               SizedBox(height: 16.h),
               Text(
-                'You booked an appointment with Dr. yasser on February 21, at 02:00 PM',
+                AppLocalizations.of(context)!.sessionBookedSuccessDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13.sp, color: AppColors.textGrey, height: 1.5),
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  color: AppColors.textGrey,
+                  height: 1.5,
+                ),
               ),
               SizedBox(height: 24.h),
               SizedBox(
@@ -364,17 +424,25 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
                     Navigator.pop(context);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const SessionCompleteScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const SessionCompleteScreen(),
+                      ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF064E3B),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Done',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                  child: Text(
+                    AppLocalizations.of(context)!.done,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ),
@@ -382,7 +450,7 @@ class _AppointmentCalendarScreenState extends State<AppointmentCalendarScreen> {
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
-                  'Edit your appointment',
+                  AppLocalizations.of(context)!.okText,
                   style: TextStyle(color: AppColors.textGrey, fontSize: 14.sp),
                 ),
               ),

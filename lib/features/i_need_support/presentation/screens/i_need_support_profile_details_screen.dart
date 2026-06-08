@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:tabtaba/core/services/patient_service.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
-import 'package:tabtaba/features/i_need_support/data/services/patient_service.dart';
 import '../widgets/profile_details/profile_details_actions.dart';
 import '../widgets/profile_details/profile_details_header.dart';
 import '../widgets/profile_details/profile_photo_picker.dart';
@@ -62,7 +62,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
       // TODO: Implement actual Cloudinary/AWS S3 upload service
       const String fakeUrl = "https://placeholder.com/user_profile.png";
       
-      final result = await _patientService.updateProfile(profileImageUrl: fakeUrl);
+      final result = await _patientService.updateProfileFields(profileImageUrl: fakeUrl);
       if (result['success'] == true) {
         setState(() => _profileImageUrl = fakeUrl);
       }
@@ -77,7 +77,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final result = await _patientService.updateProfile(
+      final result = await _patientService.updateProfileFields(
         fullName: _fullNameController.text.trim(),
         phoneNumber: _phoneController.text.trim(),
         email: _emailController.text.trim(),
@@ -121,7 +121,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                           children: [
                             GestureDetector(
                               onTap: _onImagePick,
-                              child: ProfilePhotoPicker(picker: _picker, imageUrl: _profileImageUrl),
+                              child: ProfilePhotoPicker(picker: _picker, initialImageUrl: _profileImageUrl),
                             ),
                             SizedBox(height: 30.h),
                             ProfileTextField(

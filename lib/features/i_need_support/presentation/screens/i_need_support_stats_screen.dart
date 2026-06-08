@@ -2,10 +2,10 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:tabtaba/core/models/mood_analytics_response.dart';
+import 'package:tabtaba/core/services/patient_service.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
-import 'package:tabtaba/features/patient/data/models/mood_analytics_response.dart';
-import 'package:tabtaba/features/patient/data/services/patient_service.dart';
 import 'package:tabtaba/features/shared/presentation/widgets/app_bottom_nav_bar.dart';
 
 class StatsScreen extends StatefulWidget {

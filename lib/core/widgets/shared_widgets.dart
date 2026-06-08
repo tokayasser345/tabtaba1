@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tabtaba/core/constants/app_assets.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
+import 'package:tabtaba/l10n/app_localizations.dart';
+import 'package:tabtaba/core/widgets/app_localizations_ext.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_calendar_screen.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_chatbot_screen.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_home_screen.dart';
@@ -654,21 +656,22 @@ Widget buildBottomNav(
   bool isTherapist = true,
   void Function(int index)? onTabSelected,
 }) {
+  final l = AppLocalizations.of(context)!;
   final therapistItems = <({IconData outline, IconData filled, String label})>[
-    (outline: Icons.home_outlined, filled: Icons.home_rounded, label: 'Home'),
-    (outline: Icons.calendar_month_outlined, filled: Icons.calendar_month, label: 'Schedule'),
-    (outline: Icons.chat_bubble_outline, filled: Icons.chat_bubble_rounded, label: 'Messages'),
-    (outline: Icons.account_balance_wallet_outlined, filled: Icons.account_balance_wallet, label: 'Earnings'),
-    (outline: Icons.person_outline, filled: Icons.person, label: 'Profile'),
+    (outline: Icons.home_outlined, filled: Icons.home_rounded, label: l.translate('Home')),
+    (outline: Icons.calendar_month_outlined, filled: Icons.calendar_month, label: l.translate('Schedule')),
+    (outline: Icons.chat_bubble_outline, filled: Icons.chat_bubble_rounded, label: l.translate('Messages')),
+    (outline: Icons.account_balance_wallet_outlined, filled: Icons.account_balance_wallet, label: l.translate('Earnings')),
+    (outline: Icons.person_outline, filled: Icons.person, label: l.translate('Profile')),
   ];
   final patientItems = <({IconData outline, IconData filled, String label})>[
-    (outline: Icons.home_outlined, filled: Icons.home_rounded, label: 'Home'),
-    (outline: Icons.calendar_month_outlined, filled: Icons.calendar_month_outlined, label: 'Calendar'),
-    (outline: Icons.video_library_outlined, filled: Icons.video_library_rounded, label: 'Sessions'),
-    (outline: Icons.chat_bubble_outline, filled: Icons.chat_bubble_rounded, label: 'Chat'),
-    (outline: Icons.spa_outlined, filled: Icons.spa_rounded, label: 'Relax'),
-    (outline: Icons.bar_chart_outlined, filled: Icons.bar_chart_rounded, label: 'Stats'),
-    (outline: Icons.person_outline, filled: Icons.person, label: 'Profile'),
+    (outline: Icons.home_outlined, filled: Icons.home_rounded, label: l.translate('Home')),
+    (outline: Icons.calendar_month_outlined, filled: Icons.calendar_month_outlined, label: l.translate('Calendar')),
+    (outline: Icons.video_library_outlined, filled: Icons.video_library_rounded, label: l.translate('Sessions')),
+    (outline: Icons.chat_bubble_outline, filled: Icons.chat_bubble_rounded, label: l.translate('Chat')),
+    (outline: Icons.spa_outlined, filled: Icons.spa_rounded, label: l.translate('Relax')),
+    (outline: Icons.bar_chart_outlined, filled: Icons.bar_chart_rounded, label: l.translate('Stats')),
+    (outline: Icons.person_outline, filled: Icons.person, label: l.translate('Profile')),
   ];
   final items = isTherapist ? therapistItems : patientItems;
 

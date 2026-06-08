@@ -13,107 +13,120 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ResponsiveScreenWrapper(
-      title: 'Settings',
-      showAIButton: true,
-      showBackButton: true,
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppColors.verticalBackgroundGradient,
+    // ✅ الحل: استخدام Stack لوضع الخلفية خلف الـ Wrapper تماماً
+    return Stack(
+      children: [
+        // الطبقة الأولى (الخلفية): التدرج اللوني
+        Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: AppColors.verticalBackgroundGradient,
+          ),
         ),
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            SizedBox(height: 20.h),
-            _buildMenuItem(
-              context,
-              'Notification',
-              'Stay in the loop with the latest updates.',
-              Icons.notifications_outlined,
-              const NotificationsScreen(),
-            ),
-            _buildMenuItem(
-              context,
-              'Appearance',
-              'Personalize your experience.',
-              Icons.palette_outlined,
-              const AppearanceScreen(),
-            ),
-            _buildMenuItem(
-              context,
-              'Privacy & Security',
-              'Keep your account safe.',
-              Icons.shield_outlined,
-              const PrivacySecurityScreen(),
-            ),
-            _buildMenuItem(
-              context,
-              'Help & Support',
-              'Need help or feedback?',
-              Icons.help_outline,
-              const HelpSupportScreen(),
-            ),
-            const Spacer(),
-            SizedBox(height: 20.h),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  _showLogoutDialog(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.r),
-                  ),
+
+        // الطبقة الثانية (المحتوى): الـ Wrapper فوق الخلفية
+        ResponsiveScreenWrapper(
+          title: 'Settings',
+          showAIButton: true,
+          showBackButton: true,
+          // ️ شيلنا خاصية backgroundColor لأنها مش موجودة في الـ Wrapper ومسببة الخطأ
+
+          body: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                SizedBox(height: 20.h),
+                _buildMenuItem(
+                  context,
+                  'Notification',
+                  'Stay in the loop with the latest updates.',
+                  Icons.notifications_outlined,
+                  const NotificationsScreen(),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.logout, color: AppColors.white),
-                    SizedBox(width: 10.w),
-                    Text(
-                      'Logout',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
+                _buildMenuItem(
+                  context,
+                  'Appearance',
+                  'Personalize your experience.',
+                  Icons.palette_outlined,
+                  const AppearanceScreen(),
+                ),
+                _buildMenuItem(
+                  context,
+                  'Privacy & Security',
+                  'Keep your account safe.',
+                  Icons.shield_outlined,
+                  const PrivacySecurityScreen(),
+                ),
+                _buildMenuItem(
+                  context,
+                  'Help & Support',
+                  'Need help or feedback?',
+                  Icons.help_outline,
+                  const HelpSupportScreen(),
+                ),
+                const Spacer(),
+                SizedBox(height: 20.h),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      _showLogoutDialog(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30.r),
                       ),
                     ),
-                    SizedBox(width: 10.w),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      color: AppColors.white,
-                      size: 16.w,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.logout, color: AppColors.white),
+                        SizedBox(width: 10.w),
+                        Text(
+                          'Logout',
+                          style: TextStyle(
+                            color: AppColors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: AppColors.white,
+                          size: 16.w,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                SizedBox(height: 24.h),
+              ],
             ),
-            SizedBox(height: 24.h),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
   Widget _buildMenuItem(
-    BuildContext context,
-    String title,
-    String subtitle,
-    IconData icon,
-    Widget? navigateTo,
-  ) {
+      BuildContext context,
+      String title,
+      String subtitle,
+      IconData icon,
+      Widget? navigateTo,
+      ) {
     return GestureDetector(
       onTap: navigateTo != null
           ? () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (c) => navigateTo),
-            )
+        context,
+        MaterialPageRoute(builder: (c) => navigateTo),
+      )
           : null,
       child: Container(
         margin: EdgeInsets.only(bottom: 12.h),
@@ -203,7 +216,7 @@ class SettingsScreen extends StatelessWidget {
                   MaterialPageRoute<void>(
                     builder: (_) => const RoleSelectionScreen(),
                   ),
-                  (route) => false,
+                      (route) => false,
                 );
               },
               child: Text(

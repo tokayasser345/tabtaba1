@@ -1,7 +1,4 @@
 class AppRoutes {
-  /// First screen — resolves tokens + Role then routes to the correct dashboard.
-  static const String authGate = '/auth-gate';
-
   static const String welcome = '/welcome';
   static const String onboarding = '/onboarding';
   static const String login = '/login';

@@ -3,8 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/core/widgets/responsive_screen_wrapper.dart';
 import 'package:tabtaba/core/widgets/shared_widgets.dart';
-import 'package:tabtaba/features/i_need_support/data/services/patient_service.dart';
-import 'package:tabtaba/features/patient/data/models/patient_profile_response.dart';
+import 'package:tabtaba/features/auth/presentation/screens/role_selection_screen.dart';
 import 'i_need_support_subscription_plans_screen.dart';
 import 'i_need_support_profile_details_screen.dart';
 import 'i_need_support_privacy_policy_screen.dart';
@@ -21,34 +20,24 @@ class PatientProfileScreen extends StatefulWidget {
 }
 
 class _PatientProfileScreenState extends State<PatientProfileScreen> {
-  final PatientService _patientService = PatientService();
-  bool _isLoading = true;
-  PatientProfileResponse? _profile;
+  bool _isLoading = false;
+  final Map<String, dynamic> _profile = {
+    'fullName': 'User',
+    'email': 'user@example.com',
+    'profileImageUrl': null,
+  };
 
   @override
   void initState() {
     super.initState();
-    _fetchProfile();
-  }
-
-  Future<void> _fetchProfile() async {
-    setState(() => _isLoading = true);
-    final result = await _patientService.getProfileDetails();
-    if (mounted) {
-      setState(() {
-        if (result['success'] == true && result['data'] is PatientProfileResponse) {
-          _profile = result['data'] as PatientProfileResponse;
-        }
-        _isLoading = false;
-      });
-    }
+    // No async fetch needed
   }
 
   Widget _buildProfileImage() {
-    final url = _profile?.profileImageUrl;
-    if (url != null && url.startsWith('http')) {
+    final url = _profile['profileImageUrl'];
+    if (url != null && url.toString().startsWith('http')) {
       return Image.network(
-        url,
+        url.toString(),
         width: 104.w,
         height: 104.w,
         fit: BoxFit.cover,
@@ -99,9 +88,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                   ),
                 ),
                 Text(
-                  _profile?.fullName.isNotEmpty == true
-                      ? _profile!.fullName
-                      : 'User Name',
+                  _profile['fullName'] as String? ?? 'User Name',
                   style: TextStyle(
                     fontSize: 24.sp,
                     fontWeight: FontWeight.bold,
@@ -110,9 +97,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  _profile?.email.isNotEmpty == true
-                      ? _profile!.email
-                      : 'user@example.com',
+                  _profile['email'] as String? ?? 'user@example.com',
                   style: TextStyle(
                     fontSize: 14.sp,
                     color: AppColors.textGrey,

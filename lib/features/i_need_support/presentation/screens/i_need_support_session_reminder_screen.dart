@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:tabtaba/core/models/therapist_profile_model.dart';
 import 'package:tabtaba/core/theme/app_colors.dart';
 import 'package:tabtaba/features/i_need_support/presentation/screens/i_need_support_doctor_profile_screen.dart';
-import 'package:tabtaba/features/i_need_support/data/models/therapist_profile_model.dart';
 
 class SessionReminderScreen extends StatelessWidget {
   const SessionReminderScreen({super.key});
